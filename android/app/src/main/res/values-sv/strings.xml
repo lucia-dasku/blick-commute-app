@@ -200,6 +200,8 @@
     <string name="routine_create_error_time_range">Start- och sluttiden måste vara olika.</string>
     <string name="routine_create_error_duration_limit">Rutinen kan vara aktiv i högst 5 timmar.</string>
     <string name="routine_create_error_overlap">Schemat överlappar en annan aktiv rutin. Välj en annan tid.</string>
+    <string name="routine_create_live_updates_label">Starta liveuppdateringar automatiskt</string>
+    <string name="routine_create_live_updates_description">Blick uppdaterar avgångar och trafikstörningar i bakgrunden under dina schemalagda tider, även när appen är stängd.</string>
     <string name="routine_create_save">Spara rutin</string>
     <string name="routine_create_save_error">Kunde inte spara din rutin. Kontrollera din anslutning och försök igen.</string>
     <string name="routine_create_scheduling_error">Rutinen sparades, men det gick inte att ställa in aviseringar. Försök igen.</string>

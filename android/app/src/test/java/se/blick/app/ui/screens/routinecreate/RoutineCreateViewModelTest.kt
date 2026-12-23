@@ -712,7 +712,8 @@ class RoutineCreateViewModelTest {
     @Test
     fun `full flow selects mode, direction, sets schedule, and saves`() = runTest(dispatcher) {
         val routines = FakeRoutineRepository()
-        val vm = viewModel(routines = routines)
+        val scheduler = FakeRoutineScheduler()
+        val vm = viewModel(routines = routines, scheduler = scheduler)
 
         vm.selectSite(fruangen)
         dispatcher.scheduler.advanceUntilIdle()
@@ -730,6 +731,7 @@ class RoutineCreateViewModelTest {
         vm.setLabel(RoutineLabel.WORK)
 
         assertTrue(vm.uiState.value.canSave)
+        assertFalse(vm.uiState.value.enabled)
 
         var saved = false
         vm.save { saved = true }
@@ -744,6 +746,8 @@ class RoutineCreateViewModelTest {
         assertEquals(metroOption.directionCode, routine.directionCode)
         assertEquals(setOf(DayOfWeek.MONDAY, DayOfWeek.TUESDAY), routine.activeDays)
         assertEquals(RoutineLabel.WORK, routine.label)
+        assertFalse(routine.enabled)
+        assertTrue(scheduler.scheduledRoutines.isEmpty())
     }
 
     @Test
@@ -928,6 +932,7 @@ class RoutineCreateViewModelTest {
         val scheduler = FailingRoutineScheduler()
         val vm = viewModel(routines = routines, scheduler = scheduler)
         vm.advanceToSaveReady()
+        vm.setEnabled(true)
 
         var saved = false
         vm.save { saved = true }
@@ -951,6 +956,7 @@ class RoutineCreateViewModelTest {
         val scheduler = FailingRoutineScheduler()
         val vm = viewModel(routines = routines, scheduler = scheduler)
         vm.advanceToSaveReady()
+        vm.setEnabled(true)
 
         vm.save {}
         dispatcher.scheduler.advanceUntilIdle()
@@ -971,6 +977,7 @@ class RoutineCreateViewModelTest {
         val scheduler = ToggleableRoutineScheduler(shouldFail = true)
         val vm = viewModel(routines = routines, scheduler = scheduler)
         vm.advanceToSaveReady()
+        vm.setEnabled(true)
 
         vm.save {}
         dispatcher.scheduler.advanceUntilIdle()
@@ -1008,6 +1015,7 @@ class RoutineCreateViewModelTest {
         val scheduler = FailingRoutineScheduler()
         val vm = viewModel(routines = routines, scheduler = scheduler)
         vm.advanceToSaveReady()
+        vm.setEnabled(true)
         vm.save {}
         dispatcher.scheduler.advanceUntilIdle()
         assertEquals(1, scheduler.scheduleCallCount)
@@ -1032,6 +1040,7 @@ class RoutineCreateViewModelTest {
             widgetUpdater = widgetUpdater,
         )
         vm.advanceToSaveReady()
+        vm.setEnabled(true)
         vm.save {}
         dispatcher.scheduler.advanceUntilIdle()
 
@@ -1051,6 +1060,7 @@ class RoutineCreateViewModelTest {
         val scheduler = FailingRoutineScheduler()
         val vm = viewModel(routines = routines, scheduler = scheduler)
         vm.advanceToSaveReady()
+        vm.setEnabled(true)
 
         vm.save {}
         dispatcher.scheduler.advanceUntilIdle()
@@ -1158,6 +1168,7 @@ class RoutineCreateViewModelTest {
         assertEquals(LocalTime.of(8, 30), state.endTime)
         assertEquals("Morning commute", state.name)
         assertEquals(RoutineLabel.HOME, state.selectedLabel)
+        assertTrue(state.enabled)
         assertEquals(RoutineCreateStep.SCHEDULE, state.step)
     }
 
@@ -1211,6 +1222,7 @@ class RoutineCreateViewModelTest {
         assertEquals("destination-id", state.selectedDestination?.id)
         assertEquals("Mariatorget", state.destinationQuery)
         assertTrue(state.canSave)
+        assertTrue(state.enabled)
 
         vm.setName("Updated exact commute")
         vm.save {}
@@ -1222,6 +1234,7 @@ class RoutineCreateViewModelTest {
         assertEquals("destination-id", updated?.journeyDestinationId)
         assertEquals(setOf(TransportMode.TRAIN, TransportMode.BUS), updated?.allowedJourneyTransportModes)
         assertEquals("Updated exact commute", updated?.name)
+        assertEquals(true, updated?.enabled)
     }
 
     @Test
@@ -1358,6 +1371,7 @@ class RoutineCreateViewModelTest {
         val vm = viewModel(routines = routines, routineId = routine.id)
         dispatcher.scheduler.advanceUntilIdle()
 
+        assertFalse(vm.uiState.value.enabled)
         vm.setName("Renamed commute")
         var saved = false
         vm.save { saved = true }
@@ -1368,6 +1382,30 @@ class RoutineCreateViewModelTest {
         assertEquals(false, updated?.enabled)
         assertEquals(today, updated?.pausedDate)
         assertEquals("Renamed commute", updated?.name)
+    }
+
+    @Test
+    fun `editing the checkbox updates the same routine and reconciles its schedule`() = runTest(dispatcher) {
+        val routine = existingRoutine()
+        val routines = FakeRoutineRepository(listOf(routine))
+        val scheduler = FakeRoutineScheduler()
+        val vm = viewModel(routines = routines, scheduler = scheduler, routineId = routine.id)
+        dispatcher.scheduler.advanceUntilIdle()
+
+        vm.setEnabled(false)
+        vm.save {}
+        dispatcher.scheduler.advanceUntilIdle()
+
+        val disabledRoutine = routine.copy(enabled = false)
+        assertEquals(disabledRoutine, routines.getById(routine.id))
+        assertEquals(listOf(disabledRoutine), scheduler.scheduledRoutines)
+
+        vm.setEnabled(true)
+        vm.save {}
+        dispatcher.scheduler.advanceUntilIdle()
+
+        assertEquals(routine, routines.getById(routine.id))
+        assertEquals(listOf(disabledRoutine, routine), scheduler.scheduledRoutines)
     }
 
     @Test
@@ -1721,52 +1759,64 @@ class RoutineCreateViewModelTest {
     }
 
     @Test
-    fun `premium destination in unified form saves exact journey identifiers`() = runTest(dispatcher) {
+    fun `premium destination saves exact journey identifiers with or without live updates`() = runTest(dispatcher) {
         val origin = JourneyLocation("9091001000009145", "Fruängen")
         val destination = JourneyLocation("9091001000009297", "Mariatorget")
-        val routines = FakeRoutineRepository()
-        val vm = viewModel(
-            routines = routines,
-            journeys = FakeJourneyRepository(listOf(origin, destination)),
-            entitlement = FakePremiumEntitlementRepository(EntitlementState.Premium),
-        )
-        dispatcher.scheduler.advanceUntilIdle()
+        for (enabled in listOf(false, true)) {
+            val routines = FakeRoutineRepository()
+            val scheduler = FakeRoutineScheduler()
+            val vm = viewModel(
+                routines = routines,
+                scheduler = scheduler,
+                journeys = FakeJourneyRepository(listOf(origin, destination)),
+                entitlement = FakePremiumEntitlementRepository(EntitlementState.Premium),
+            )
+            dispatcher.scheduler.advanceUntilIdle()
 
-        vm.selectOrigin(fruangen)
-        dispatcher.scheduler.advanceUntilIdle()
-        assertEquals(RoutineCreateStep.STOP, vm.uiState.value.step)
-        assertEquals(origin, vm.uiState.value.journeyOrigin)
+            vm.selectOrigin(fruangen)
+            dispatcher.scheduler.advanceUntilIdle()
+            assertEquals(RoutineCreateStep.STOP, vm.uiState.value.step)
+            assertEquals(origin, vm.uiState.value.journeyOrigin)
 
-        vm.onDestinationQueryChanged("Mariatorget")
-        dispatcher.scheduler.advanceUntilIdle()
-        vm.selectDestination(destination)
-        assertTrue(vm.uiState.value.canContinueFromStops)
+            vm.onDestinationQueryChanged("Mariatorget")
+            dispatcher.scheduler.advanceUntilIdle()
+            vm.selectDestination(destination)
+            assertTrue(vm.uiState.value.canContinueFromStops)
 
-        vm.continueFromStops()
-        assertEquals(RoutineCreateStep.SCHEDULE, vm.uiState.value.step)
-        vm.toggleDay(DayOfWeek.MONDAY)
-        vm.save {}
-        dispatcher.scheduler.advanceUntilIdle()
+            vm.continueFromStops()
+            assertEquals(RoutineCreateStep.SCHEDULE, vm.uiState.value.step)
+            assertFalse(vm.uiState.value.enabled)
+            vm.toggleDay(DayOfWeek.MONDAY)
+            if (enabled) vm.setEnabled(true)
+            vm.save {}
+            dispatcher.scheduler.advanceUntilIdle()
 
-        val saved = routines.saved.single()
-        assertEquals(RoutineType.EXACT_DESTINATION, saved.type)
-        assertEquals(origin.id, saved.journeyOriginId)
-        assertEquals(destination.id, saved.journeyDestinationId)
-        assertEquals(null, saved.lineId)
+            val saved = routines.saved.single()
+            assertEquals(RoutineType.EXACT_DESTINATION, saved.type)
+            assertEquals(origin.id, saved.journeyOriginId)
+            assertEquals(destination.id, saved.journeyDestinationId)
+            assertEquals(null, saved.lineId)
+            assertEquals(enabled, saved.enabled)
+            assertEquals(if (enabled) listOf(saved) else emptyList(), scheduler.scheduledRoutines)
+        }
     }
 
     // ---- Scheduler integration ----
 
     @Test
-    fun `saving a new routine schedules its activation`() = runTest(dispatcher) {
+    fun `opting into live updates saves an enabled line routine and schedules activation`() = runTest(dispatcher) {
+        val routines = FakeRoutineRepository()
         val scheduler = FakeRoutineScheduler()
-        val vm = viewModel(scheduler = scheduler)
+        val vm = viewModel(routines = routines, scheduler = scheduler)
         dispatcher.scheduler.advanceUntilIdle()
         vm.advanceToSaveReady()
-
+        vm.setEnabled(true)
+        vm.setName("Renamed commute")
         vm.save {}
         dispatcher.scheduler.advanceUntilIdle()
 
-        assertEquals(1, scheduler.scheduledRoutines.size)
+        val routine = routines.saved.single()
+        assertTrue(routine.enabled)
+        assertEquals(listOf(routine), scheduler.scheduledRoutines)
     }
 }
