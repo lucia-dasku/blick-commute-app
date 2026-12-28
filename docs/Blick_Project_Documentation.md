@@ -2006,7 +2006,7 @@ reviewer access suppresses banner requests/display, while UMP may still refresh 
 saved routines or event titles for ad targeting. Google's advertising/consent retention is
 separate from Blick's database cleanup.
 
-Users can delete local data or contact `contactblicklabs@gmail.com` for privacy questions and
+Users can delete local data or contact `support@das-so.com` for privacy questions and
 deletion of identifiable purchase records, subject to legal and fraud-prevention needs.
 Provider retention and the operational deletion process still require external verification.
 The concise About privacy summary is localized in English and Swedish and links to the full

@@ -8,6 +8,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -72,7 +74,12 @@ class AboutScreenTest {
         useStockholmNightTheme: Boolean = false,
     ) {
         composeRule.setContent {
-            Box(Modifier.size(width = 360.dp, height = 480.dp)) {
+            // Render both captures into the same opaque/transparent composition context.
+            // Otherwise glyph-edge rounding can vary when the scroll layer moves behind the bar.
+            Box(
+                Modifier.size(width = 360.dp, height = 480.dp)
+                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen },
+            ) {
                 BlickTheme(useDarkTheme = useDarkTheme, useStockholmNightTheme = useStockholmNightTheme) {
                     BlickLightBackground {
                         AboutContent(onBack = {}, onLanguageSelected = {})
@@ -488,6 +495,23 @@ class AboutScreenTest {
         composeRule.onNodeWithText(composeRule.activity.getString(R.string.about_open_source_licences_body)).assertExists()
         composeRule.onNodeWithText(composeRule.activity.getString(R.string.about_open_source_licences_action))
             .assertHasClickAction()
+    }
+
+    @Test
+    fun supportIntentAddressesProductSupportAndEncodesTheSubject() {
+        val intent = supportEmailIntent("Fråga & feedback")
+        assertEquals(android.content.Intent.ACTION_SENDTO, intent.action)
+        assertEquals("mailto:support@das-so.com?subject=Fr%C3%A5ga%20%26%20feedback", intent.dataString)
+    }
+
+    @Test
+    fun publishedTermsMatchEachAppLanguage() {
+        for ((language, suffix) in listOf("en" to "", "sv" to "-sv")) {
+            val config = android.content.res.Configuration(composeRule.activity.resources.configuration)
+            config.setLocale(java.util.Locale.forLanguageTag(language))
+            val context = composeRule.activity.createConfigurationContext(config)
+            assertEquals("https://das-so.com/blick-terms$suffix", context.getString(R.string.terms_url))
+        }
     }
 
     @Test

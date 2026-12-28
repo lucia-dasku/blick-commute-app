@@ -2,7 +2,7 @@
 <resources>
     <!-- The brand name, never translated — see values-sv/strings.xml's own comment on why it
          is deliberately not overridden there. -->
-    <string name="app_name" translatable="false">Blick</string>
+    <string name="app_name" translatable="false">Blick Commute</string>
 
     <string name="routine_list_title">YOUR ROUTINES</string>
     <string name="routine_list_empty">No routines yet. Add one to see departures automatically.</string>
@@ -34,6 +34,8 @@
     <string name="premium_feature_event_recommendations">Travel planning recommendations for one-time events</string>
     <string name="premium_feature_stockholm_night">Unlock the Stockholm Night theme</string>
     <string name="premium_feature_ad_free">Enjoy Blick without ads</string>
+    <string name="terms_label">Terms of Service</string>
+    <string name="terms_url">https://das-so.com/blick-terms</string>
     <string name="premium_purchase_terms">One-time purchase · No subscription</string>
     <string name="premium_purchase">Purchase Premium</string>
     <string name="premium_purchase_with_price">Purchase Premium · %1$s</string>
@@ -295,9 +297,9 @@
     <string name="settings_premium_label">Blick Premium</string>
     <string name="settings_premium_status_free">Free</string>
     <string name="settings_premium_status_premium">Premium</string>
-    <string name="settings_contact_support_label">Contact Blick Labs</string>
+    <string name="settings_contact_support_label">Contact support or send feedback</string>
     <string name="settings_privacy_choices_label">Privacy choices</string>
-    <string name="settings_support_email_subject">Blick support</string>
+    <string name="settings_support_email_subject">Blick Commute support</string>
     <string name="settings_reviewer_access_label">Reviewer access</string>
     <string name="settings_reviewer_access_status_active">Active</string>
     <string name="settings_reviewer_access_status_inactive">Inactive</string>
@@ -320,20 +322,20 @@
     <string name="about_trafiklab_link">Trafiklab.se</string>
     <string name="about_disclaimer">Blick is an independent app and is not affiliated with, operated by or endorsed by SL or Trafiklab.</string>
     <string name="about_section_privacy_policy">Privacy Policy</string>
-    <string name="about_privacy_last_updated">Last updated: 11 September 2026</string>
-    <string name="about_privacy_operator">Blick is operated by Blick Labs.</string>
+    <string name="about_privacy_last_updated">Last updated: 28 December 2026</string>
+    <string name="about_privacy_operator">Blick Commute is operated by Liucija Daskute under the DAS-SO brand.</string>
     <string name="about_privacy_no_account">Blick does not require an account and does not ask for your name, email address, precise location or contacts.</string>
     <string name="about_privacy_local_storage">Your routines, one-time events, labels, settings and cached commute information stay on your device and are not backed up or transferred to another device. Selected search and journey details are sent when needed to retrieve transport information. You can delete local routines and events, clear Blick\'s app data or uninstall the app.</string>
     <string name="about_privacy_backend">Blick sends station searches and selected journey details to its backend and, as needed, SL/Trafiklab to retrieve transport information. Hosting providers may process IP addresses and request logs. Buying or restoring Premium sends the product ID and purchase token for Google Play verification. Blick stores a token fingerprint and limited purchase information, including order identifiers, status and timestamps, in its billing database, not the raw token or payment-card details. Redis holds short-lived fingerprint-based billing counters. Cleanup removes inactive purchase records last updated more than 24 months ago and notification records successfully processed more than 90 days ago when verification activity next runs cleanup successfully; deletion may therefore occur later. Failed or unfinished notification records are outside that rule. Provider messages, logs and backups have separate retention. You can request deletion through the contact below, subject to legal and fraud-prevention needs. See the full policy for details.</string>
     <string name="about_privacy_reviewer_access">Reviewer access sends the code you enter over HTTPS to Blick\'s backend only to verify access. Blick does not write the raw code to its application logs or databases. Separate one-way fingerprints derived from the code and, on the production host, the client network address are stored in dedicated Redis counters, configured to expire after 60 seconds, to limit repeated verification attempts. The network fingerprint is keyed, and neither the raw code nor the raw network address is stored in those counters. If verification succeeds, only a local flag recording that reviewer access is active is stored on this installation; it is excluded from Android backup and device-to-device transfer and remains until access is deactivated, app data is cleared, or the app is uninstalled. Reviewer access does not use Google Play Billing or create a purchase. Banner ads are not requested or displayed while reviewer access is active.</string>
     <string name="about_privacy_advertising">Blick Basic displays Google Mobile Ads banners. Google may process and share IP addresses, device or account identifiers, interactions and diagnostics for advertising, measurement and fraud prevention; IP addresses can indicate approximate location. Google UMP manages applicable privacy choices, available in Settings when required. While verified Google Play Premium or reviewer access is active, no banners are requested or displayed, but UMP may still refresh privacy-choice state. Reviewer access is not a purchase. Google\'s own retention and deletion practices apply to its advertising and consent data. Blick does not send saved routines or event titles for ad targeting.</string>
-    <string name="about_privacy_usage">Blick Labs does not sell personal data. Apart from the advertising processing described above, Blick uses the information described here only to operate, secure and improve the service.</string>
-    <string name="about_privacy_contact">For privacy questions or deletion requests, contact: contactblicklabs@gmail.com</string>
+    <string name="about_privacy_usage">DAS-SO does not sell personal data. Apart from the advertising processing described above, Blick uses the information described here only to operate, secure and improve the service.</string>
+    <string name="about_privacy_contact">For privacy questions or deletion requests, contact: support@das-so.com</string>
     <string name="about_privacy_updates">We may update this policy if Blick\'s features or data practices change.</string>
     <string name="about_privacy_read_more">Read more:</string>
-    <string name="about_copyright">© 2026 Blick Labs</string>
+    <string name="about_copyright">© 2026 DAS-SO</string>
     <string name="about_section_open_source_licences">Open-source licences</string>
-    <string name="about_open_source_licences_body">Blick uses open-source software. Copyright notices and licence terms for third-party software are available on the Blick Labs website.</string>
+    <string name="about_open_source_licences_body">Blick uses open-source software. Copyright notices and licence terms for third-party software are available on the DAS-SO website.</string>
     <string name="about_open_source_licences_action">View open-source licences</string>
 
     <!-- Ongoing commute notification (RoutineNotificationBuilder). A quiet, low-importance

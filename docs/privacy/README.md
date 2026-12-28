@@ -1,21 +1,39 @@
-# Privacy publication source
+# Android privacy publication review
 
-Updated: 11 September 2026
+Reviewed on 28 December 2026. [Proposed website copy](blick-privacy.html) accompanies the closed-testing Android branch. The live policy still displays 8 September 2026. The English and Swedish Terms both returned HTTP 200, cross-linked correctly and identified Liucija Daskute as the sole trader operating under the DAS-SO Solutions (DAS-SO) brand. Use the actual publication date when publishing a revised policy. [Live policy](https://das-so.com/blick-privacy) · [English Terms](https://das-so.com/blick-terms) · [Swedish Terms](https://das-so.com/blick-terms-sv)
 
-`blick-privacy.html` is the reconciled publication source for
-https://das-so.com/blick-privacy. It was copied from the existing website
-snapshot under `artifacts/blick-website-new-production-20260902` and updated against
-the billing, reviewer-access, and advertising implementation. The website's existing styles and assets
-remain external to this directory. This is not a standalone website or deployment.
+Customer support, feedback, privacy and legal requests go to support@das-so.com. Business and partnership enquiries go to contact@das-so.com. [Company website](https://das-so.com) · [Open-source licences](https://das-so.com/licenses)
 
-The public DAS-SO page is dated 8 September 2026 and omits the reviewer-access disclosure in this source.
-Committing this source does not update the live site. Publication requires a separate authorized website update.
+## Comparison with the live policy
 
-The shorter in-app summary is maintained in the English and Swedish `about_privacy_*`
-Android resources. Keep material claims aligned with this policy and the billing and
-reviewer-access mechanisms documented in `../api-contract.md`.
+| Area | Confirmed Android or backend behavior | Proposed publication change |
+|---|---|---|
+| Reviewer validation | An optional HTTPS request sends the entered code. The backend checks it and returns an authorization result. The application validation path does not write the raw input to logs or databases. Android can hold input in the dialog while open, including after an unsuccessful attempt. | Disclose the input, purpose, hosting provider and transient use in the data and service-provider sections. |
+| Abuse prevention | The production Redis implementation counts attempts by a one-way code fingerprint, a keyed client-network fingerprint and an overall counter. A valid trusted forwarded address supplies the network input on Vercel. Otherwise the service uses a common fallback. Counter expiry is configured at 60 seconds. | Add the security purpose, providers and configured expiry. Raw addresses and codes are absent from these counters. Hosting logs and backups have separate retention. |
+| Local grant | Successful validation persists a private boolean. Ordinary updates preserve it. Deactivation, clearing app data or uninstalling ends access. Backup and device transfer exclude it. Changing the server verification value affects future activations. | Explain the grant's lifetime and that an already active installation cannot be remotely revoked by rotating the verification value. |
+| Ads and purchases | Reviewer access grants Premium features without a Play purchase or a reviewer purchase record. Verified Premium and reviewer access suppress banners. UMP may refresh privacy choices for either. Basic banner delivery depends on eligibility, consent state and inventory. | Expand the live ad-free explanation to include reviewer access. |
+| Transit and storage | Room/preferences hold complete routines, events, labels and settings locally. Selected stop searches, locations, journey identifiers and timing/disruption parameters travel to the backend for the requested journey. Hosting can process network metadata. Enabling scheduled updates can repeat those requests during active windows. | Retain the existing distinction between local records and transport requests. Explain when the requests recur. |
+| Play billing | Product ID and raw purchase token reach verification. PostgreSQL retains a token fingerprint and purchase lifecycle fields. Inactive purchases older than 24 months and successfully processed notification records older than 90 days become eligible for activity-triggered cleanup. Pending/failed notification records are outside that rule. | Retain the existing billing and provider-retention disclosures. Describe real-time developer notifications conditionally because the initial release configuration documents them as optional. |
+| Contact and identity | Settings opens an email composer. Sending is a separate user action. The live policy already gives the DAS-SO brand and support mailbox. The published Terms identify the operator more precisely. | Use the verified operator wording, distinguish an optional support email from account registration, and link both language versions of the Terms. |
 
-Provider verification remains necessary for hosting/database/Redis logs and backups,
-Pub/Sub retention and dead-letter configuration, advertising/consent-provider retention,
-and the operational handling of identifiable purchase-deletion requests. Application
-cleanup and Redis expiry do not establish deletion timing for provider-held copies.
+Implementation evidence includes the [Android transport interface](../../android/app/src/main/java/se/blick/app/data/remote/RetrofitBlickApiService.kt), [reviewer grant storage](../../android/app/src/main/java/se/blick/app/billing/ReviewerAccess.kt), [transfer exclusions](../../android/app/src/main/res/xml/data_extraction_rules.xml), [validation route](../../backend/src/routes/reviewerAccess.ts), [network fingerprint handling](../../backend/src/reviewerAccess/reviewerAccessAuthorizer.ts), [rate limiter](../../backend/src/reviewerAccess/reviewerAccessRateLimiter.ts), [purchase storage](../../backend/src/billing/postgresPurchaseStateStore.ts) and [banner eligibility](../../android/app/src/main/java/se/blick/app/ads/AdEligibility.kt). The separate iOS backend routes are outside the Android app's request interface.
+
+## Google Play Data Safety reconciliation
+
+The earlier release-planning walkthrough contains prepared answers for six categories. It also recommends answering yes to reportable collection/sharing and encryption in transit, and indicates that users cannot create a Blick account. These are preparation records. No completed Console export was available for comparison. Check the saved answers and the active artifacts before closed testing.
+
+| Prepared category | Earlier answers | Current evidence and follow-up |
+|---|---|---|
+| Approximate location, app interactions, diagnostics, device or other IDs | Collected and shared, required, non-ephemeral. Analytics, advertising/marketing and fraud prevention/security/compliance for both collection and sharing. | The Basic tier integrates GMA Next-Gen 1.4.0 and UMP 4.0.0. IP-based approximate location is applicable. The merged release manifest includes advertising ID and basic phone-state permissions and has no coarse or fine location permission. A manifest permission alone does not establish a data flow. Check ad consent, mediation and the actual production configuration. |
+| In-app search history | Collected, required, non-ephemeral, no sharing. App functionality. | Off-device stop search is confirmed. The conservative retention answer is consistent with possible infrastructure logs. Verify that every upstream transfer qualifies for the claimed sharing exception and confirm provider logging. |
+| Purchase history | Collected, optional, non-ephemeral, no sharing. App functionality and fraud prevention/security/compliance. | Play Billing 9.1.0 and the verification service process purchases and restores. Database records survive the request. Verify processor roles for the no-sharing answer. Reviewer activation creates no purchase history. |
+
+Reviewer access was previously identified as separate from account creation. The six category answers do not explicitly map the submitted reviewer credential and the derived client-network counter. Reassess coverage, optionality and the security purpose with the form owner. Code review alone cannot establish that an additional category is mandatory, that a sharing exception applies, or what was ultimately submitted. [Release checklist](../play-console-checklist.md) · [Google Play Data Safety guidance](https://support.google.com/googleplay/android-developer/answer/10787469)
+
+- Check app activity and in-app search history against off-device stop searches and selected routes. Device-only routines and event titles have a different data flow. Check functional transport requests and infrastructure logging separately before claiming ephemeral processing.
+- Check purchase history and identifiers against optional verification/restore, order information and fraud prevention. The app does not receive payment-card details.
+- Check the optional reviewer submission and short-lived pseudonymous security counters against the form's data types, purposes and ephemeral-processing criteria. A 60-second expiry alone does not establish ephemeral processing. Compare service-provider roles with Google's definition of sharing.
+- For Basic, review approximate location inferred from IP, device or other IDs, app interactions and diagnostics for the shipped Mobile Ads SDK and actual ad configuration. Include applicable advertising, analytics and fraud-prevention purposes. Verify UMP and any configured mediation partners. [Google Mobile Ads disclosure](https://developers.google.com/admob/android/next-gen/privacy/play-data-disclosure)
+- Verify the production HTTPS configuration and deletion-request workflow. Confirm the local backup exclusions, optional user-initiated support email and provider-side retention separately.
+
+The code establishes application behavior and configured expiry. Production Vercel logging/redaction, Redis and database backups, Pub/Sub enablement/retention, ad-account settings and mailbox retention require provider or operator confirmation. This review did not access those accounts or submit a declaration.

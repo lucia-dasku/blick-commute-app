@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- app_name is deliberately not overridden here — "Blick" is the brand name and stays
+    <!-- app_name is deliberately not overridden here — "Blick Commute" is the app name and stays
          unchanged in every locale, so the default values/strings.xml entry is used as-is. -->
 
     <string name="routine_list_title">DINA RUTINER</string>
@@ -33,6 +33,8 @@
     <string name="premium_feature_event_recommendations">Reserekommendationer för engångshändelser</string>
     <string name="premium_feature_stockholm_night">Lås upp temat Stockholmsnatt</string>
     <string name="premium_feature_ad_free">Använd Blick utan reklam</string>
+    <string name="terms_label">Användarvillkor</string>
+    <string name="terms_url">https://das-so.com/blick-terms-sv</string>
     <string name="premium_purchase_terms">Engångsköp · Ingen prenumeration</string>
     <string name="premium_purchase">Köp Premium</string>
     <string name="premium_purchase_with_price">Köp Premium · %1$s</string>
@@ -244,9 +246,9 @@
     <string name="settings_premium_label">Blick Premium</string>
     <string name="settings_premium_status_free">Gratis</string>
     <string name="settings_premium_status_premium">Premium</string>
-    <string name="settings_contact_support_label">Kontakta Blick Labs</string>
+    <string name="settings_contact_support_label">Kontakta supporten eller lämna synpunkter</string>
     <string name="settings_privacy_choices_label">Sekretessval</string>
-    <string name="settings_support_email_subject">Blick-support</string>
+    <string name="settings_support_email_subject">Support för Blick Commute</string>
     <string name="settings_reviewer_access_label">Granskaråtkomst</string>
     <string name="settings_reviewer_access_status_active">Aktiv</string>
     <string name="settings_reviewer_access_status_inactive">Inaktiv</string>
@@ -269,20 +271,20 @@
     <string name="about_trafiklab_link">Trafiklab.se</string>
     <string name="about_disclaimer">Blick är en oberoende app och är inte ansluten till, driven av eller godkänd av SL eller Trafiklab.</string>
     <string name="about_section_privacy_policy">Integritetspolicy</string>
-    <string name="about_privacy_last_updated">Senast uppdaterad: 11 september 2026</string>
-    <string name="about_privacy_operator">Blick drivs av Blick Labs.</string>
+    <string name="about_privacy_last_updated">Senast uppdaterad: 28 december 2026</string>
+    <string name="about_privacy_operator">Blick Commute drivs av Liucija Daskute under varumärket DAS-SO.</string>
     <string name="about_privacy_no_account">Blick kräver inget konto och ber inte om ditt namn, din e-postadress, exakta plats eller dina kontakter.</string>
     <string name="about_privacy_local_storage">Dina rutiner, engångshändelser, etiketter, inställningar och cachade reseuppgifter finns på din enhet och säkerhetskopieras eller överförs inte till en annan enhet. Valda sök- och reseuppgifter skickas när de behövs för att hämta trafikinformation. Du kan ta bort lokala rutiner och händelser, rensa Blicks appdata eller avinstallera appen.</string>
     <string name="about_privacy_backend">Blick skickar stationssökningar och valda reseuppgifter till sin backend och vid behov till SL/Trafiklab för att hämta trafikinformation. Hostingleverantörer kan behandla IP-adresser och förfrågningsloggar. Vid köp eller återställning av Premium skickas produkt-id och köptoken för verifiering hos Google Play. Blick lagrar ett fingeravtryck av token och begränsade köpuppgifter, bland annat order-id, status och tidsstämplar, i sin köpdatabas, inte den råa token eller betalkortsuppgifter. Redis innehåller kortlivade räknare baserade på fingeravtrycket för att begränsa köpförfrågningar. Rensningen tar bort inaktiva köpposter som senast uppdaterades för mer än 24 månader sedan och notisposter som färdigbehandlades för mer än 90 dagar sedan när köpverifiering nästa gång kör rensningen utan fel; raderingen kan därför ske senare. Misslyckade eller ofärdiga notisposter omfattas inte av regeln. Leverantörers meddelanden, loggar och säkerhetskopior har separat lagringstid. Du kan begära radering via kontaktuppgifterna nedan, med förbehåll för rättsliga behov och bedrägeribekämpning. Se den fullständiga policyn för mer information.</string>
     <string name="about_privacy_reviewer_access">För granskaråtkomst skickas koden du anger via HTTPS till Blicks backend endast för att verifiera åtkomsten. Blick skriver inte själva koden till sina applikationsloggar eller databaser. Separata envägsfingeravtryck som härleds från koden och, på produktionsservern, klientens nätverksadress lagras i särskilda Redis-räknare, konfigurerade att upphöra efter 60 sekunder, för att begränsa upprepade verifieringsförsök. Fingeravtrycket av nätverksadressen är nycklat, och varken den obearbetade koden eller nätverksadressen lagras i räknarna. Om verifieringen lyckas sparas endast en lokal markering om att granskaråtkomsten är aktiv på den här installationen; den ingår inte i Android-säkerhetskopiering eller överföring mellan enheter och finns kvar tills åtkomsten inaktiveras, appdata rensas eller appen avinstalleras. Granskaråtkomst använder inte Google Play Billing och skapar inget köp. Bannerannonser begärs eller visas inte medan granskaråtkomsten är aktiv.</string>
     <string name="about_privacy_advertising">Blick Basic visar bannerannonser från Google Mobile Ads. Google kan behandla och dela IP-adresser, enhets- eller kontoidentifierare, interaktioner och diagnostik för annonsering, mätning och bedrägeribekämpning; IP-adresser kan ange ungefärlig plats. Google UMP hanterar tillämpliga sekretessval, som finns i Inställningar när det krävs. Medan verifierad Google Play Premium eller granskaråtkomst är aktiv begärs eller visas inga bannerannonser, men UMP kan fortfarande uppdatera sekretessval. Granskaråtkomst är inte ett köp. Googles egna rutiner för lagring och radering gäller för dess annons- och samtyckesuppgifter. Blick skickar inte sparade rutiner eller händelsetitlar för annonsinriktning.</string>
-    <string name="about_privacy_usage">Blick Labs säljer inte personuppgifter. Utöver den annonsbehandling som beskrivs ovan använder Blick informationen som beskrivs här endast för att driva, skydda och förbättra tjänsten.</string>
-    <string name="about_privacy_contact">Vid frågor om integritet eller begäran om radering, kontakta: contactblicklabs@gmail.com</string>
+    <string name="about_privacy_usage">DAS-SO säljer inte personuppgifter. Utöver den annonsbehandling som beskrivs ovan använder Blick informationen som beskrivs här endast för att driva, skydda och förbättra tjänsten.</string>
+    <string name="about_privacy_contact">Vid frågor om integritet eller begäran om radering, kontakta: support@das-so.com</string>
     <string name="about_privacy_updates">Vi kan uppdatera denna policy om Blicks funktioner eller datahantering ändras.</string>
     <string name="about_privacy_read_more">Läs mer:</string>
-    <string name="about_copyright">© 2026 Blick Labs</string>
+    <string name="about_copyright">© 2026 DAS-SO</string>
     <string name="about_section_open_source_licences">Licenser för öppen källkod</string>
-    <string name="about_open_source_licences_body">Blick använder programvara med öppen källkod. Upphovsrättsmeddelanden och licensvillkor för tredjepartsprogramvara finns tillgängliga på webbplatsen för Blick Labs.</string>
+    <string name="about_open_source_licences_body">Blick använder programvara med öppen källkod. Upphovsrättsmeddelanden och licensvillkor för tredjepartsprogramvara finns tillgängliga på DAS-SO:s webbplats.</string>
     <string name="about_open_source_licences_action">Visa licenser för öppen källkod</string>
 
     <string name="notification_channel_name">Pendlingsavgångar</string>

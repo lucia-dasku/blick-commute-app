@@ -19,9 +19,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -62,6 +64,8 @@ internal fun PremiumContent(
     onToggleDebugPremium: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val uriHandler = LocalUriHandler.current
+    val termsUrl = stringResource(R.string.terms_url)
     Column(
         modifier = modifier.verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -99,6 +103,9 @@ internal fun PremiumContent(
             style = MaterialTheme.typography.bodySmall,
             textAlign = TextAlign.Center,
         )
+        TextButton(onClick = { uriHandler.openUri(termsUrl) }, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.terms_label))
+        }
         Button(
             enabled = canLaunchPurchase && state.entitlement !is EntitlementState.Premium,
             onClick = onPurchase,

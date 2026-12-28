@@ -212,7 +212,7 @@ Pending external release work:
 - **Billing acceptance: VERIFIED (September 9, 2026).**
 - **Overall Play production release:** separate sign-off; not concluded by billing acceptance.
 - **Reviewer Premium access:** separate Play review-access task.
-- **Data Safety:** separate declaration task.
+- Compare the saved Play Data Safety answers with the [Android privacy review](privacy/README.md), including the optional reviewer-access flow and Basic advertising SDKs.
 - **Target audience:** separate declaration task.
 - **Countries/regions:** separate distribution task.
 - **Content rating and other app-content declarations:** separate declaration tasks.

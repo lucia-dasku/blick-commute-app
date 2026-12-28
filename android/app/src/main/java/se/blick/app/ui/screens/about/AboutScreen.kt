@@ -3,6 +3,7 @@
 package se.blick.app.ui.screens.about
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
@@ -42,6 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -76,7 +78,7 @@ import se.blick.app.ui.theme.LocalLightCityTheme
 import se.blick.app.ui.theme.LocalStockholmNightTheme
 import se.blick.app.ui.theme.themedScreenContainerColor
 
-private const val SUPPORT_EMAIL = "contactblicklabs@gmail.com"
+private const val SUPPORT_EMAIL = "support@das-so.com"
 internal const val LANGUAGE_OPTION_EN_TAG = "settings-language-en"
 internal const val LANGUAGE_OPTION_SV_TAG = "settings-language-sv"
 internal const val PRIVACY_CHOICES_TAG = "settings-privacy-choices"
@@ -132,7 +134,7 @@ fun AboutScreen(
 
 internal fun supportEmailIntent(subject: String): Intent = Intent(
     Intent.ACTION_SENDTO,
-    "mailto:$SUPPORT_EMAIL".toUri().buildUpon().appendQueryParameter("subject", subject).build(),
+    "mailto:$SUPPORT_EMAIL?subject=${Uri.encode(subject)}".toUri(),
 )
 
 @Composable
@@ -160,6 +162,8 @@ internal fun AboutContent(
     var showReviewerAccessDialog by remember { mutableStateOf(false) }
     val currentLanguage = currentBlickLocale().language
     val scrollState = rememberScrollState()
+    val uriHandler = LocalUriHandler.current
+    val termsUrl = stringResource(R.string.terms_url)
 
     Scaffold(
         containerColor = themedScreenContainerColor(),
@@ -231,6 +235,10 @@ internal fun AboutContent(
             SettingsRow(
                 label = stringResource(R.string.about_section_privacy_policy),
                 onClick = onOpenPrivacyPolicy,
+            )
+            SettingsRow(
+                label = stringResource(R.string.terms_label),
+                onClick = { uriHandler.openUri(termsUrl) },
             )
             SettingsRow(
                 label = stringResource(R.string.about_section_data_attribution),
