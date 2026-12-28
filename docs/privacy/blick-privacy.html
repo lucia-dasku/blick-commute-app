@@ -27,7 +27,7 @@
 <body class="blick-privacy-page">
   <header class="product-nav-wrap">
     <div class="site-nav shell product-nav">
-      <a class="brand" href="https://das-so.com" aria-label="DAS-SO home"><img class="brand-symbol" src="/assets/das-so-monogram.png" width="34" height="34" alt=""><span>DAS-SO</span></a>
+      <a class="brand" href="index.html" aria-label="DAS-SO home"><img class="brand-symbol" src="/assets/das-so-monogram.png" width="34" height="34" alt=""><span>DAS-SO</span></a>
       <nav class="nav-links" aria-label="Privacy navigation"><a href="blick.html">Blick Commute</a><a href="#contact">Contact</a></nav>
     </div>
   </header>
@@ -56,27 +56,28 @@
       <article class="privacy-policy">
         <section class="privacy-intro">
           <img src="assets/blick-logo.png" alt="Blick Commute app logo">
-          <p>This Privacy Policy applies to the <strong>Blick Commute</strong> Android application. It explains what information is processed when you use the app, why it is needed, where it is stored, which service providers receive information, and the privacy choices available to you.</p>
+          <p>This Privacy Policy applies to the <strong>Blick Commute</strong> Android application (also referred to as <strong>Blick</strong>). It explains what information is processed when you use the app, why it is needed, where it is stored, which service providers receive information, and the privacy choices available to you.</p>
         </section>
 
         <section id="operator">
           <h2>1. Operator</h2>
-          <p>Blick Commute is operated by Liucija Daskute, a Swedish sole trader operating under the brand <strong>DAS-SO Solutions (DAS-SO)</strong>.</p>
+          <p>Blick Commute is developed and operated by <strong>Liucija Daskute</strong>, a Swedish sole trader (enskild näringsidkare) operating under the brand <strong>DAS-SO Solutions</strong> (DAS-SO), based in Stockholm, Sweden.</p>
           <p>Privacy contact: <a href="mailto:support@das-so.com">support@das-so.com</a></p>
         </section>
 
         <section id="data">
           <h2>2. Information Blick Commute processes</h2>
           <p>Blick Commute does not require a Blick account and does not ask you to provide your name, email address, contacts or precise location.</p>
-          <p>To provide departure, journey and disruption information, the app sends limited service requests over the internet. If you enable automatic live updates, it repeats these requests during your scheduled active windows. These can include:</p>
+          <p>To provide departure, journey and disruption information, the app sends limited service requests over the internet. These can include:</p>
           <ul>
             <li>station or stop search text;</li>
             <li>selected site/stop, route, line, direction and transport-mode identifiers;</li>
             <li>departure, exact-destination journey and disruption request parameters needed to return the requested public-transport information;</li>
-            <li>if you buy or restore Blick Premium, the Google Play product ID and purchase token needed to validate and acknowledge the purchase. The raw purchase token is used for verification but is not stored in Blick's purchase database. Blick stores a SHA-256 fingerprint of the token together with limited purchase-lifecycle information needed to manage the entitlement; and</li>
-            <li>if you activate reviewer access, the reviewer access code you enter, solely so Blick's backend can validate access. The raw code is used transiently for this check and is not persisted by Blick's application; a one-way fingerprint derived from it and a keyed one-way fingerprint derived from the request's network address are used in separate, short-lived rate-limit counters; and</li>
+            <li>if you buy or restore Blick Premium, the Google Play product ID and purchase token needed to validate and acknowledge the purchase. The raw purchase token is used for verification but is not stored in Blick's purchase database. Blick stores a SHA-256 fingerprint of the token together with limited purchase-lifecycle information needed to manage the entitlement;</li>
+            <li>if you request reviewer access, the code you submit for verification and one-way fingerprints of the code and your network address to limit repeated attempts; and</li>
             <li>technical network information automatically processed when a request reaches the hosting service, such as IP address and basic request logs.</li>
           </ul>
+          <p>If you enable automatic live updates, Blick repeats the transport requests needed to refresh your commute during your scheduled active windows, including while the app is closed.</p>
           <p>The <strong>Basic</strong> version of Blick Commute may display banner advertising provided by <strong>Google AdMob / Google Mobile Ads</strong>. Google states that the Google Mobile Ads SDK automatically collects and shares certain device and usage information for advertising, analytics and fraud-prevention purposes. Depending on your device, settings, consent choices and the ad-serving mode, this may include:</p>
           <ul>
             <li>IP address, which may be used to estimate a device's general location;</li>
@@ -92,7 +93,7 @@
         <section id="local">
           <h2>3. Information stored on your device</h2>
           <p>Your saved commute routines, one-time events, labels, app preferences, routine runtime state and cached commute information are stored locally on your Android device. The service-request parameters described above are sent as needed to retrieve transport information; your complete saved routines and event titles are not uploaded. Blick Commute does not provide cloud account sync or cloud backup for this information, and the app explicitly excludes its data from Android app backup and device-to-device transfer.</p>
-          <p>If reviewer access is activated, Blick stores only a local flag recording that reviewer access is active on that installation. The reviewer code itself is not stored on the device. The flag is excluded from Android backup and device-to-device transfer and remains across ordinary app updates until reviewer access is deactivated, app data is cleared, or the app is uninstalled.</p>
+          <p>After successful verification, Blick saves only a setting on this installation indicating that reviewer access is active. The app does not save the reviewer code to device storage. The setting is excluded from Android backup and device-to-device transfer.</p>
           <p>Google's consent and advertising services may also store consent or advertising-related state on your device where permitted or required. You can review applicable advertising privacy choices from Blick's Settings when the privacy-options entry point is required.</p>
           <p>You can remove Blick's local information by deleting a routine, clearing Blick Commute's app data in Android settings, or uninstalling Blick. Android also provides controls to reset or delete the device's advertising ID.</p>
         </section>
@@ -100,13 +101,13 @@
         <section id="services">
           <h2>4. Backend and service providers</h2>
           <p>Blick Commute uses a backend service to retrieve and normalize public-transport information. The production backend is hosted by <strong>Vercel</strong>. Vercel may process limited technical information such as IP addresses and request logs as part of delivering, protecting and operating the service.</p>
-          <p>If you buy or restore Blick Premium, Blick Commute sends the product ID and purchase token to the Blick backend. The backend passes the token to the <strong>Google Play Developer API</strong> to verify the current purchase state and acknowledge a valid purchase when required. The raw purchase token is used for that verification request but is not stored in Blick's purchase database. Blick stores a SHA-256 fingerprint of the token together with the product and Google order identifiers, purchase and acknowledgement state, purchase and verification times, quantity, and refund or revocation state in its PostgreSQL database. This durable record is used to manage Premium entitlement, restore purchases, process Google Play lifecycle notifications when that integration is enabled, and prevent duplicate processing. Google Play processes purchase verification, while Blick's hosting and database providers process the stored billing record. DAS-SO does not receive your payment-card details; Google Play handles payment and the purchase record associated with your Google Play account.</p>
-          <p>Reviewer access does not use Google Play Billing and does not create a purchase. When activation is requested, the entered code is sent over HTTPS to the Blick backend. The backend hashes it and compares the result with a server-side verification digest. Blick's application processes the raw code only for that request and does not write it to application logs or databases. Separate Redis counters use a one-way fingerprint derived from the code and a keyed, domain-separated one-way fingerprint derived from the client network address supplied by Vercel. An overall counter also limits total requests. When a trusted client address is unavailable, the service uses a common fallback for the network counter. Neither the raw code nor the raw network address is stored in those counters, which are configured to expire after 60 seconds. Vercel processes the request as Blick's hosting provider, while the Redis provider processes the short-lived counters.</p>
+          <p>If you buy or restore Blick Premium, Blick Commute sends the product ID and purchase token to the Blick backend. The backend passes the token to the <strong>Google Play Developer API</strong> to verify the current purchase state and acknowledge a valid purchase when required. The raw purchase token is used for that verification request but is not stored in Blick's purchase database. Blick stores a SHA-256 fingerprint of the token together with the product and Google order identifiers, purchase and acknowledgement state, purchase and verification times, quantity, and refund or revocation state in its PostgreSQL database. This durable record is used to manage Premium entitlement, restore purchases, process Google Play lifecycle notifications when that integration is enabled and prevent duplicate processing. Google Play processes purchase verification, while Blick's hosting and database providers process the stored billing record. DAS-SO does not receive your payment-card details; Google Play handles payment and the purchase record associated with your Google Play account.</p>
           <p>The Basic version uses <strong>Google AdMob / Google Mobile Ads</strong> to provide banner advertisements. Google and participating advertising partners may process or receive advertising, device, interaction and diagnostic information according to the applicable ad-serving mode and your privacy choices. See <a href="https://policies.google.com/privacy">Google's Privacy Policy</a> and <a href="https://policies.google.com/technologies/ads">Google's advertising privacy information</a>.</p>
           <p>Blick Commute also uses Google's <strong>User Messaging Platform (UMP)</strong> to request and manage advertising/privacy choices where required. In the European Economic Area, United Kingdom and Switzerland, this includes the disclosures and consent choices required by Google's EU User Consent Policy.</p>
           <p>Public-transport information is obtained from services provided through <strong>SL</strong> and <strong>Trafiklab</strong>. Necessary stop, route and journey request parameters may be processed by these services in order to return the requested commute information.</p>
           <p>Blick Commute's disruption infrastructure may use shared caching to protect upstream public-transport services from excessive requests. This cache contains public-transport disruption data and operational cache/lock state, not Blick Commute user profiles.</p>
           <p>The backend also uses Redis for short-lived technical state that limits purchase-verification requests and protects the service from excessive traffic. This includes counters associated with a SHA-256 purchase-token fingerprint and an overall billing counter, configured to expire after a 60-second window. The counters do not contain raw purchase tokens, saved routines or event titles.</p>
+          <p>When you request reviewer access, Blick sends the code over HTTPS to our backend hosted by Vercel. The backend checks the code against a one-way verification value. To prevent misuse, separate Redis counters use a one-way fingerprint of the code and a keyed one-way fingerprint of the network address supplied by Vercel. These counters contain neither the original code nor the original network address. Our Redis provider processes these short-lived counters. If a trusted network address is unavailable, the service uses a shared fallback counter. An overall counter also limits total attempts.</p>
         </section>
 
         <section id="purpose">
@@ -115,8 +116,8 @@
           <ul>
             <li>search for Stockholm public-transport stops;</li>
             <li>retrieve upcoming departures, exact-destination journeys and relevant disruption information;</li>
-            <li>validate, acknowledge, restore and maintain Blick Premium purchases through Google Play, including processing refund and revocation lifecycle notifications;</li>
-            <li>validate controlled, transaction-free reviewer access to Premium features;</li>
+            <li>validate, acknowledge, restore and maintain Blick Premium purchases through Google Play, including processing refund and revocation lifecycle notifications when that integration is enabled;</li>
+            <li>allow authorised reviewers to evaluate Premium features without a Google Play purchase or payment and prevent misuse of reviewer access;</li>
             <li>provide banner advertising in the Basic version through Google AdMob;</li>
             <li>support advertising measurement, analytics, security and fraud prevention where performed by Google Mobile Ads;</li>
             <li>operate, protect and troubleshoot the Blick Commute service; and</li>
@@ -132,7 +133,7 @@
           <p>Depending on your location and applicable law, the consent interface may offer choices such as <strong>Consent</strong>, <strong>Do not consent</strong> and <strong>Manage options</strong>. Choosing not to consent does not prevent you from using Blick Commute.</p>
           <p>Depending on the consent signals and available inventory, Google may serve personalized, non-personalized or limited ads, or no ad may be returned. Limited ads restrict the use of personal data for advertising personalization, although information such as IP address can still be required to deliver an ad.</p>
           <p>Where Google requires an ongoing privacy-options entry point, you can review or change your choices in <strong>Blick Commute → Settings → Privacy choices</strong>.</p>
-          <p><strong>Blick Premium is ad-free.</strong> While either a verified Google Play Premium entitlement or validated reviewer access is active, Blick Commute does not request banner advertisements. Reviewer access is not a purchase. Google's UMP may still be used to maintain or refresh applicable privacy-choice state.</p>
+          <p><strong>Blick Premium is ad-free.</strong> While either a verified Google Play Premium entitlement or validated reviewer access is active, Blick Commute does not request banner advertisements. Google's UMP may still be used to maintain or refresh applicable privacy-choice state.</p>
         </section>
 
         <section id="retention">
@@ -140,11 +141,11 @@
           <p>Local app information remains on your device until you delete the relevant routine, clear app data, or uninstall the app. DAS-SO does not keep an account-based copy of your routines.</p>
           <p>Blick Commute does not intentionally store station searches, route requests or journey requests as a user search history. Limited infrastructure logs may be generated and retained by the hosting provider for operational and security purposes under its applicable service practices.</p>
           <p>For Blick Premium, the raw Google Play purchase token is used transiently for verification and is not stored in Blick's purchase database. Blick stores a SHA-256 fingerprint of the token and the limited purchase-lifecycle fields described above. Active purchase records are retained while needed to maintain and restore the Premium entitlement. The retention thresholds for cleanup are 24 months since an inactive purchase record was last updated and 90 days since a lifecycle-notification record was successfully processed. Eligible records are deleted when purchase-verification activity next runs cleanup successfully, including notification handling that invokes verification. There is no independent scheduled cleanup job, so deletion may occur later than these thresholds. Notification records still awaiting processing or marked as failed are not covered by the 90-day cleanup rule.</p>
-          <p>The validation service uses the submitted reviewer code only during the request. The Android entry field can hold the text in memory while the dialog is open, including after an unsuccessful attempt. The app does not save it to device storage. Reviewer rate-limit counters derived from the code and a keyed fingerprint of the client network address are configured to expire after 60 seconds; the counters contain neither value in raw form, while provider logs and backups may follow separate retention practices. The local reviewer-access flag remains under the device-storage rules described above. Rotating the server-side verification digest prevents future activation with the previous code but does not remotely revoke reviewer access already active on an installation.</p>
-          <p>These cleanup rules apply to records in Blick's billing database. Google Play notifications delivered through Google Cloud Pub/Sub can contain purchase tokens. Retention of delivery messages, retries, dead-letter messages, infrastructure logs and provider backups depends on the relevant service and configuration; deleting a Blick database record does not guarantee deletion of those provider-held copies at the same time. The short-lived Redis counters described above have their own configured expiry.</p>
+          <p>These cleanup rules apply to records in Blick's billing database. When the notification integration is enabled, Google Play notifications delivered through Google Cloud Pub/Sub can contain purchase tokens. Retention of delivery messages, retries, dead-letter messages, infrastructure logs and provider backups depends on the relevant service and configuration; deleting a Blick database record does not guarantee deletion of those provider-held copies at the same time. The short-lived Redis counters described above have their own configured expiry.</p>
+          <p>The validation service uses the submitted reviewer code only during the request and does not write it to application logs or databases. The entry field can hold the text in memory while the dialog is open, including after an unsuccessful attempt. The app does not save it to device storage. The Redis counters for reviewer access are configured to expire after 60 seconds. Hosting provider logs and backups may have separate retention periods. Reviewer access remains active across ordinary app updates until you deactivate it, clear app data or uninstall Blick. Changing the code prevents new activations with the old code but does not revoke existing access.</p>
           <p>Advertising and consent data processed by Google is retained and deleted according to Google's applicable service and privacy practices. DAS-SO does not control Google's independent retention periods for data processed by Google Mobile Ads or UMP.</p>
           <p>You can clear Blick's local data through Android settings or uninstall the app. You can also reset or delete the Android advertising ID through Android's privacy controls and, where available, change advertising privacy choices from Blick's Settings.</p>
-          <p>You may request deletion of identifiable purchase records using the privacy contact below, subject to records DAS-SO must retain where required by law or reasonably necessary for fraud prevention, security or dispute handling. Refund and revocation notifications mark the associated Premium entitlement inactive.</p>
+          <p>You may request deletion of identifiable purchase records using the privacy contact below, subject to records DAS-SO must retain where required by law or reasonably necessary for fraud prevention, security or dispute handling. When received and processed, refund and revocation notifications mark the associated Premium entitlement inactive.</p>
           <p>Because Blick Commute has no Blick account or stable Blick user identifier, DAS-SO will often have no reliable way to connect an infrastructure request log to a specific person. You can still contact us with a privacy or deletion request, and we will act on identifiable data where reasonably possible and legally required.</p>
         </section>
 
@@ -179,7 +180,7 @@
 
   <footer class="footer shell product-footer">
     <div class="footer-brand"><img class="brand-symbol" src="/assets/das-so-monogram.png" width="34" height="34" alt=""><div><b>DAS-SO</b><small>Stockholm, Sweden</small></div></div>
-    <nav><a href="blick.html">Blick Commute</a><a href="https://das-so.com/licenses">Open-source licences</a><a href="/blick-terms" lang="en">Terms of Service</a><a href="/blick-terms-sv" lang="sv">Användarvillkor</a><a href="mailto:support@das-so.com">Contact</a></nav>
+    <nav><a href="blick.html">Blick Commute</a><a href="licenses.html">Open-source licences</a><a href="blick-terms.html">Terms</a><a href="mailto:support@das-so.com">Contact</a></nav>
     <p>© 2026 DAS-SO</p>
   </footer>
 </body>
