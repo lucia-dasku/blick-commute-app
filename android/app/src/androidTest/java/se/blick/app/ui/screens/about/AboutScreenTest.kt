@@ -492,8 +492,8 @@ class AboutScreenTest {
 
     @Test
     fun legalDestinationsUseDifferentExpectedUrls() {
-        assertEquals("https://blick-labs.vercel.app/blick-privacy", PRIVACY_POLICY_URL)
-        assertEquals("https://blick-labs.vercel.app/licenses.html", OPEN_SOURCE_LICENCES_URL)
+        assertEquals("https://das-so.com/blick-privacy", PRIVACY_POLICY_URL)
+        assertEquals("https://das-so.com/licenses", OPEN_SOURCE_LICENCES_URL)
         assertNotEquals(PRIVACY_POLICY_URL, OPEN_SOURCE_LICENCES_URL)
     }
 }
