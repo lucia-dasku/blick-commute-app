@@ -1,5 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "codex/closed-testing-release": false
+    }
+  },
   "framework": null,
   "functions": {
     "api/live-activity-cycle.ts": {
