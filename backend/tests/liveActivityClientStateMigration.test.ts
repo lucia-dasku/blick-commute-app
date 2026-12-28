@@ -15,7 +15,7 @@ describe("live activity client publication state migration", () => {
       "CREATE TABLE IF NOT EXISTS live_activity_client_publication_state",
     );
     expect(migration).toContain("live_activity_client_state_installation_fk");
-    expect(migration).toContain(
+    expect(migration.replace(/\r\n/g, "\n")).toContain(
       "'DIRECT_LEGACY',\n        'DIRECT_IOS18',\n        'BROADCAST_CAPABLE',\n        'UNKNOWN'",
     );
     expect(migration).toContain("'ENABLED', 'DISABLED', 'UNKNOWN'");
