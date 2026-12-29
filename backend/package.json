@@ -32,7 +32,7 @@
     "google-auth-library": "^10.3.0",
     "hono": "^4.13.5",
     "postgres": "^3.4.7",
-    "zod": "^3.24.1"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -44,5 +44,10 @@
     "typescript": "^5.7.2",
     "typescript-eslint": "^8.65.0",
     "vitest": "^4.1.11"
+  },
+  "overrides": {
+    "@vercel/queue": {
+      "minimatch": "11.0.28"
+    }
   }
 }

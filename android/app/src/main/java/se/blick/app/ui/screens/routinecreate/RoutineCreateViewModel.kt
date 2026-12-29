@@ -101,6 +101,7 @@ data class RoutineCreateUiState(
     val endTime: LocalTime = LocalTime.of(9, 0),
     val name: String = "",
     val selectedLabel: RoutineLabel? = null,
+    val enabled: Boolean = false,
     val isSaving: Boolean = false,
     val saveFailed: Boolean = false,
     /** True once [RoutineRepository.save] has genuinely succeeded but the immediately-following
@@ -184,8 +185,7 @@ class RoutineCreateViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(RoutineCreateUiState())
     val uiState: StateFlow<RoutineCreateUiState> = _uiState.asStateFlow()
 
-    /** Captured once, at edit-mode load time: the fields editing must preserve rather than
-     * let the wizard reset (id, enabled, pausedDate) — see [save]. Null in create mode. */
+    /** The last persisted routine, used to preserve its ID and pause date across edits and retries. */
     private var originalRoutine: CommuteRoutine? = null
 
     /**
@@ -301,6 +301,7 @@ class RoutineCreateViewModel @Inject constructor(
                 endTime = existing.endTime,
                 name = existing.name,
                 selectedLabel = existing.label,
+                enabled = existing.enabled,
             )
         }
         val syntheticSite = Site(
@@ -651,6 +652,12 @@ class RoutineCreateViewModel @Inject constructor(
         _uiState.update { it.copy(selectedLabel = label) }
     }
 
+    fun setEnabled(enabled: Boolean) {
+        _uiState.update {
+            it.copy(enabled = enabled, durationLimitExceeded = false, scheduleOverlap = false)
+        }
+    }
+
     /** Records that the production notification-permission rationale (see
      * [se.blick.app.ui.notification.rememberNotificationPermissionGate]) has now been shown
      * once, so it is never shown again regardless of the user's answer. Updates local state
@@ -706,10 +713,11 @@ class RoutineCreateViewModel @Inject constructor(
      * fallback — it unconditionally reconciles every enabled routine's scheduling on the next
      * app start regardless of whether this call's own attempt succeeded.
      *
-     * In edit mode [originalRoutine] already reuses its own `id`/`enabled`/`pausedDate` from
+     * In edit mode [originalRoutine] already reuses its own `id`/`pausedDate` from
      * the start (see [loadExistingRoutine]) so the underlying repository upsert-by-id replaces
      * the same row rather than inserting a second routine, and so editing never silently resets
-     * whether the routine is enabled/paused. In create mode,
+     * whether the routine is enabled/paused. The enabled checkbox starts at the stored value
+     * when editing. In create mode,
      * [RoutineCreateUiState.oneRoutineLimitReached] blocks saving outright (defence in depth
      * alongside [RoutineCreateUiState.canSave] and the list screen's own guard — see the class
      * doc on [editingRoutineId]).
@@ -749,7 +757,7 @@ class RoutineCreateViewModel @Inject constructor(
                         activeDays = state.activeDays,
                         startTime = state.startTime,
                         endTime = state.endTime,
-                        enabled = existing?.enabled ?: true,
+                        enabled = state.enabled,
                         pausedDate = existing?.pausedDate,
                         type = RoutineType.EXACT_DESTINATION,
                         journeyOriginId = journeyOrigin.id,
@@ -775,7 +783,7 @@ class RoutineCreateViewModel @Inject constructor(
                         activeDays = state.activeDays,
                         startTime = state.startTime,
                         endTime = state.endTime,
-                        enabled = existing?.enabled ?: true,
+                        enabled = state.enabled,
                         pausedDate = existing?.pausedDate,
                         label = state.selectedLabel,
                     )
@@ -801,22 +809,23 @@ class RoutineCreateViewModel @Inject constructor(
                 // past this point may cause a later save() retry to insert a second routine
                 // with a fresh UUID. Recording toSave as originalRoutine (already the exact
                 // mechanism edit mode uses to keep reusing the same id) makes create mode do
-                // the same from here on: id/enabled/pausedDate above become `existing`'s next
+                // the same from here on: id/pausedDate above become `existing`'s next
                 // time, whether the very next call is a genuine retry or an ordinary re-save.
                 originalRoutine = toSave
                 _uiState.update { it.copy(isSaving = false, saveFailed = false, schedulingFailed = false) }
 
-                // Schedules (or, for an edit, replaces) this routine's next active-window
-                // activation — see RoutineScheduler.scheduleActivation's own doc on why this
-                // is safe to call unconditionally here even for a disabled routine (it cancels
-                // any existing scheduled work instead). Deliberately its OWN try/catch, separate
-                // from the Room write above: scheduling is a secondary side effect of an already-
+                // A new disabled routine has no work to cancel. An edited routine goes through
+                // the scheduler even when disabled so any existing work is cancelled.
+                // Scheduling has its own try/catch, separate from the Room write above.
+                // Scheduling is a secondary side effect of an already-
                 // successful save, so its failure must never retroactively make this look like a
                 // save failure -- see the class doc on why this instead surfaces schedulingFailed
                 // and keeps the user on this screen with a retry action, rather than silently
                 // relying only on the next app start to notice.
                 try {
-                    routineScheduler.scheduleActivation(toSave)
+                    if (toSave.enabled || existing != null) {
+                        routineScheduler.scheduleActivation(toSave)
+                    }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {

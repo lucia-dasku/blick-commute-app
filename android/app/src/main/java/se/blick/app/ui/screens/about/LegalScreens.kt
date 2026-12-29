@@ -24,8 +24,8 @@ import se.blick.app.ui.components.BlickTopBar
 import se.blick.app.ui.theme.themedScreenContainerColor
 
 private const val TRAFIKLAB_URL = "https://www.trafiklab.se/"
-internal const val PRIVACY_POLICY_URL = "https://blick-labs.vercel.app/blick-privacy"
-internal const val OPEN_SOURCE_LICENCES_URL = "https://blick-labs.vercel.app/licenses.html"
+internal const val PRIVACY_POLICY_URL = "https://das-so.com/blick-privacy"
+internal const val OPEN_SOURCE_LICENCES_URL = "https://das-so.com/licenses"
 internal const val PRIVACY_POLICY_LINK_TAG = "privacy-policy-link"
 
 @Composable

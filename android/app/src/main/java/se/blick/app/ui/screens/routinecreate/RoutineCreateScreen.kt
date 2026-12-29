@@ -4,8 +4,10 @@ package se.blick.app.ui.screens.routinecreate
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -33,6 +35,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -55,6 +58,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalFocusManager
@@ -63,6 +67,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -177,10 +182,6 @@ fun RoutineCreateScreen(
             }
             else -> {
                 if (uiState.step == RoutineCreateStep.SCHEDULE) {
-                    // A newly saved routine is, by default, enabled and therefore intended to
-                    // show automatic notifications once its scheduled window opens. This is the
-                    // existing user-driven permission gate; the redesigned schedule screen only
-                    // changes presentation around it.
                     val notifyGate = rememberNotificationPermissionGate(
                         hasSeenRationale = uiState.hasSeenNotificationRationale,
                         onRationaleSeen = viewModel::markNotificationRationaleSeen,
@@ -192,7 +193,14 @@ fun RoutineCreateScreen(
                         onEndTimeChanged = viewModel::setEndTime,
                         onNameChanged = viewModel::setName,
                         onLabelChanged = viewModel::setLabel,
-                        onSave = { notifyGate { viewModel.save(onDone) } },
+                        onEnabledChanged = viewModel::setEnabled,
+                        onSave = {
+                            if (uiState.enabled || uiState.isEditMode) {
+                                notifyGate { viewModel.save(onDone) }
+                            } else {
+                                viewModel.save(onDone)
+                            }
+                        },
                         onRetryScheduling = { viewModel.retryScheduling(onDone) },
                         modifier = Modifier
                             .fillMaxSize()
@@ -496,6 +504,7 @@ internal fun ScheduleStep(
     onEndTimeChanged: (LocalTime) -> Unit,
     onNameChanged: (String) -> Unit,
     onLabelChanged: (RoutineLabel?) -> Unit,
+    onEnabledChanged: (Boolean) -> Unit,
     onSave: () -> Unit,
     onRetryScheduling: () -> Unit,
     modifier: Modifier = Modifier,
@@ -510,10 +519,10 @@ internal fun ScheduleStep(
     val focusManager = LocalFocusManager.current
     val stickyActionVisuals = themedStickyActionVisuals()
 
-    Box(modifier.fillMaxSize()) {
+    Column(modifier.fillMaxSize().imePadding()) {
         LazyColumn(
-            modifier = Modifier.fillMaxSize().imePadding().testTag("schedule-content"),
-            contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 96.dp),
+            modifier = Modifier.weight(1f).fillMaxWidth().testTag("schedule-content"),
+            contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
@@ -642,22 +651,56 @@ internal fun ScheduleStep(
             color = stickyActionVisuals.containerColor,
             shadowElevation = stickyActionVisuals.shadowElevation,
             modifier = Modifier
-                .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .imePadding()
                 .testTag("schedule-sticky-action"),
         ) {
-            Button(
-                onClick = onSave,
-                enabled = uiState.canSave,
-                modifier = Modifier
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
-                    .fillMaxWidth()
-                    .heightIn(min = 52.dp)
-                    .testTag("save-routine-button"),
-            ) {
-                Text(stringResource(if (uiState.saveFailed) R.string.routine_create_retry else R.string.routine_create_save))
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .clip(MaterialTheme.shapes.medium)
+                        .background(MaterialTheme.colorScheme.surface)
+                        .toggleable(
+                            value = uiState.enabled,
+                            enabled = !uiState.isSaving,
+                            role = Role.Checkbox,
+                            onValueChange = onEnabledChanged,
+                        )
+                        .padding(horizontal = 8.dp, vertical = 6.dp)
+                        .testTag("routine-live-updates"),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Checkbox(
+                        checked = uiState.enabled,
+                        onCheckedChange = null,
+                        enabled = !uiState.isSaving,
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = stringResource(R.string.routine_create_live_updates_label),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            text = stringResource(R.string.routine_create_live_updates_description),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                Button(
+                    onClick = onSave,
+                    enabled = uiState.canSave,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 52.dp)
+                        .testTag("save-routine-button"),
+                ) {
+                    Text(stringResource(if (uiState.saveFailed) R.string.routine_create_retry else R.string.routine_create_save))
+                }
             }
         }
     }

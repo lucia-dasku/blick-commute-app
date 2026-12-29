@@ -20,8 +20,11 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeFalse
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
+import se.blick.app.BuildConfig
 import se.blick.app.data.local.datastore.AppSettings
 import se.blick.app.data.local.datastore.AppSettingsDataStore
 import se.blick.app.data.repository.DepartureRepository
@@ -1981,7 +1984,22 @@ class RoutineDetailsViewModelTest {
     // ---- Debug-only manual notification trigger (Part 6 / Fix 3) ----
 
     @Test
+    fun `release manual notification tools cannot post or remove a notification`() = runTest(dispatcher) {
+        assumeFalse(BuildConfig.DEBUG)
+        val notifier = FakeRoutineNotifier()
+        val vm = viewModel(notifier = notifier)
+        dispatcher.scheduler.advanceUntilIdle()
+        assertTrue(vm.uiState.value.routine != null)
+
+        assertNull(vm.showDebugTestNotification())
+        vm.removeDebugTestNotification()
+        assertTrue(notifier.shown.isEmpty())
+        assertEquals(0, notifier.removeCallCount)
+    }
+
+    @Test
     fun `showDebugTestNotification maps the already-loaded routine and departures without a new fetch`() = runTest(dispatcher) {
+        assumeTrue(BuildConfig.DEBUG)
         val departures = FakeDepartureRepository(resultOf(upcomingDeparture("dep-a")))
         val notifier = FakeRoutineNotifier()
         val vm = viewModel(departures = departures, notifier = notifier)
@@ -2015,6 +2033,7 @@ class RoutineDetailsViewModelTest {
 
     @Test
     fun `showDebugTestNotification returns Posted when the notifier actually posts`() = runTest(dispatcher) {
+        assumeTrue(BuildConfig.DEBUG)
         val notifier = FakeRoutineNotifier(resultToReturn = NotificationPostResult.Posted)
         val vm = viewModel(notifier = notifier)
         dispatcher.scheduler.advanceUntilIdle()
@@ -2026,6 +2045,7 @@ class RoutineDetailsViewModelTest {
 
     @Test
     fun `showDebugTestNotification propagates NotificationsDisabled from the notifier without posting`() = runTest(dispatcher) {
+        assumeTrue(BuildConfig.DEBUG)
         val notifier = FakeRoutineNotifier(resultToReturn = NotificationPostResult.NotificationsDisabled)
         val vm = viewModel(notifier = notifier)
         dispatcher.scheduler.advanceUntilIdle()
@@ -2037,6 +2057,7 @@ class RoutineDetailsViewModelTest {
 
     @Test
     fun `showDebugTestNotification propagates Failed from the notifier`() = runTest(dispatcher) {
+        assumeTrue(BuildConfig.DEBUG)
         val notifier = FakeRoutineNotifier(resultToReturn = NotificationPostResult.Failed)
         val vm = viewModel(notifier = notifier)
         dispatcher.scheduler.advanceUntilIdle()
@@ -2048,6 +2069,7 @@ class RoutineDetailsViewModelTest {
 
     @Test
     fun `removeDebugTestNotification calls through to the notifier`() = runTest(dispatcher) {
+        assumeTrue(BuildConfig.DEBUG)
         val notifier = FakeRoutineNotifier()
         val vm = viewModel(notifier = notifier)
         dispatcher.scheduler.advanceUntilIdle()
@@ -2831,6 +2853,7 @@ class RoutineDetailsViewModelTest {
 
     @Test
     fun `showDebugTestNotification carries the highest-priority already-loaded disruption`() = runTest(dispatcher) {
+        assumeTrue(BuildConfig.DEBUG)
         val notifier = FakeRoutineNotifier()
         val vm = viewModel(disruptions = FakeDisruptionRepository(listOf(sampleDisruption("d1"))), notifier = notifier)
         dispatcher.scheduler.advanceUntilIdle()
@@ -3753,6 +3776,7 @@ class RoutineDetailsViewModelTest {
 
     @Test
     fun `showDebugTestNotification for an exact-destination routine uses the compacted resolved disruption list`() = runTest(dispatcher) {
+        assumeTrue(BuildConfig.DEBUG)
         val primary = journeyPlan("primary", Instant.parse("2026-07-28T08:05:00Z"), lineDesignation = "11")
         val journeyRepository = FixedJourneyRepository(
             listOf(primary),

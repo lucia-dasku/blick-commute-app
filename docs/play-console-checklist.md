@@ -199,8 +199,7 @@ Repository-verified:
 Pending external release work:
 
 - Review and update Play Data Safety answers for Google Mobile Ads and its merged permissions.
-- Review the public privacy policy's advertising disclosure; the in-app summary has been updated,
-  but the externally hosted policy requires its own publication and legal review.
+- Compare the production ad configuration with section 6 of the published 28 December 2026 policy and the in-app privacy summary before release.
 - Deploy `app-ads.txt` through the website associated with Blick's Play developer listing, then
   verify that AdMob crawls and accepts it.
 - Verify the AdMob app review/readiness and payment status in the AdMob console.
@@ -212,7 +211,7 @@ Pending external release work:
 - **Billing acceptance: VERIFIED (September 9, 2026).**
 - **Overall Play production release:** separate sign-off; not concluded by billing acceptance.
 - **Reviewer Premium access:** separate Play review-access task.
-- **Data Safety:** separate declaration task.
+- Compare the saved Play Data Safety answers with the [Android privacy review](privacy/README.md), including the optional reviewer-access flow and Basic advertising SDKs.
 - **Target audience:** separate declaration task.
 - **Countries/regions:** separate distribution task.
 - **Content rating and other app-content declarations:** separate declaration tasks.

@@ -1,4 +1,4 @@
-import type { ZodType, ZodTypeDef } from "zod";
+import type { ZodType } from "zod";
 import { config } from "../config/env.js";
 import { AppError } from "./errors.js";
 import { isValidRetryAfterValue } from "./retryAfter.js";
@@ -80,15 +80,7 @@ async function fetchUpstreamOkResponse(
  */
 export async function fetchUpstreamJson<T>(
   url: string,
-  // The third ("Input") type param is deliberately loosened to `any` rather than left to
-  // default to `T` (the Output type): a schema using `.transform()`/`.pipe()` (see
-  // upstreamTypes.ts's own RawStopPointSchema, which coerces id/stop_area.id from the lossless
-  // parser's string output to a real number) has a genuinely different Input type from its
-  // Output type, and TypeScript's structural check on ZodType's Input parameter would otherwise
-  // reject passing such a schema in here at all -- even though passing it is exactly what these
-  // two functions are for. This widens ONLY the compile-time parameter type; it changes no
-  // runtime behavior and every existing (non-transforming) schema already satisfies it trivially.
-  schema: ZodType<T, ZodTypeDef, unknown>,
+  schema: ZodType<T>,
   options: FetchUpstreamJsonOptions,
 ): Promise<T> {
   const timeoutMs = options.timeoutMs ?? config.upstreamTimeoutMs;
@@ -148,15 +140,7 @@ export async function fetchUpstreamJson<T>(
  */
 export async function fetchUpstreamJsonLossless<T>(
   url: string,
-  // The third ("Input") type param is deliberately loosened to `any` rather than left to
-  // default to `T` (the Output type): a schema using `.transform()`/`.pipe()` (see
-  // upstreamTypes.ts's own RawStopPointSchema, which coerces id/stop_area.id from the lossless
-  // parser's string output to a real number) has a genuinely different Input type from its
-  // Output type, and TypeScript's structural check on ZodType's Input parameter would otherwise
-  // reject passing such a schema in here at all -- even though passing it is exactly what these
-  // two functions are for. This widens ONLY the compile-time parameter type; it changes no
-  // runtime behavior and every existing (non-transforming) schema already satisfies it trivially.
-  schema: ZodType<T, ZodTypeDef, unknown>,
+  schema: ZodType<T>,
   options: FetchUpstreamJsonOptions,
 ): Promise<T> {
   const timeoutMs = options.timeoutMs ?? config.upstreamTimeoutMs;

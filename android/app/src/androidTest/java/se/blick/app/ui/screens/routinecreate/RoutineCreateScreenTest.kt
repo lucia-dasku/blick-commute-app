@@ -1,18 +1,25 @@
 package se.blick.app.ui.screens.routinecreate
 
+import android.content.res.Configuration
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -22,6 +29,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -113,6 +121,7 @@ class RoutineCreateScreenTest {
                     onEndTimeChanged = { state = state.copy(endTime = it) },
                     onNameChanged = { state = state.copy(name = it) },
                     onLabelChanged = { state = state.copy(selectedLabel = it) },
+                    onEnabledChanged = { state = state.copy(enabled = it) },
                     onSave = {},
                     onRetryScheduling = {},
                 )
@@ -253,6 +262,7 @@ class RoutineCreateScreenTest {
     fun routineNameRemainsSingleLineAndHandlesImeDone() {
         setScheduleContent()
 
+        composeRule.onNodeWithTag("schedule-content").performScrollToIndex(2)
         val routineNameLabel = composeRule.activity.getString(R.string.routine_create_name_label)
         composeRule.onAllNodesWithText(routineNameLabel).assertCountEquals(1)
         composeRule.onNodeWithContentDescription(routineNameLabel).assertExists()
@@ -271,6 +281,7 @@ class RoutineCreateScreenTest {
     fun labelCardShowsEveryExistingLabelAndStickySave() {
         setScheduleContent()
 
+        composeRule.onNodeWithTag("schedule-content").performScrollToIndex(3)
         listOf(
             R.string.routine_label_none,
             R.string.routine_label_work,
@@ -292,25 +303,73 @@ class RoutineCreateScreenTest {
     }
 
     @Test
-    fun scheduleCardsRenderInLightAndDarkThemes() {
-        var useDarkTheme by mutableStateOf(false)
+    fun liveUpdatesCheckboxRendersInBothLanguagesAndAllThemesAndKeepsItsValue() {
+        val english = Locale.ENGLISH
+        val swedish = Locale.forLanguageTag("sv")
+        val copy = mapOf(
+            english to (
+                "Automatically start live updates" to
+                    "Blick will refresh departures and disruptions in the background during your scheduled times, even when the app is closed."
+                ),
+            swedish to (
+                "Starta liveuppdateringar automatiskt" to
+                    "Blick uppdaterar avgångar och trafikstörningar i bakgrunden under dina schemalagda tider, även när appen är stängd."
+                ),
+        )
+        var language by mutableStateOf(english)
+        var dark by mutableStateOf(false)
+        var stockholmNight by mutableStateOf(false)
+        var state by mutableStateOf(validScheduleState())
         composeRule.setContent {
-            BlickTheme(useDarkTheme = useDarkTheme) {
-                ScheduleStep(
-                    uiState = validScheduleState(),
-                    onToggleDay = {},
-                    onStartTimeChanged = {},
-                    onEndTimeChanged = {},
-                    onNameChanged = {},
-                    onLabelChanged = {},
-                    onSave = {},
-                    onRetryScheduling = {},
-                )
+            val context = LocalContext.current
+            val configuration = Configuration(LocalConfiguration.current).apply { setLocale(language) }
+            val localizedContext = context.createConfigurationContext(configuration)
+            CompositionLocalProvider(
+                LocalContext provides localizedContext,
+                LocalConfiguration provides configuration,
+                LocalResources provides localizedContext.resources,
+            ) {
+                BlickTheme(useDarkTheme = dark, useStockholmNightTheme = stockholmNight) {
+                    ScheduleStep(
+                        uiState = state,
+                        onToggleDay = {},
+                        onStartTimeChanged = {},
+                        onEndTimeChanged = {},
+                        onNameChanged = {},
+                        onLabelChanged = {},
+                        onEnabledChanged = { state = state.copy(enabled = it) },
+                        onSave = {},
+                        onRetryScheduling = {},
+                    )
+                }
             }
         }
-        composeRule.onNodeWithTag("active-days-card").assertIsDisplayed()
-        composeRule.runOnIdle { useDarkTheme = true }
-        composeRule.onNodeWithTag("active-days-card").assertIsDisplayed()
+
+        val checkbox = composeRule.onNodeWithTag("routine-live-updates")
+        checkbox.assertIsOff()
+        val save = composeRule.onNodeWithTag("save-routine-button")
+        save.assertIsDisplayed().assertIsEnabled()
+        composeRule.onNodeWithText(copy.getValue(english).first).performClick()
+        checkbox.assertIsOn()
+
+        for ((languageToShow, text) in copy) {
+            for ((useDarkTheme, useStockholmNightTheme) in
+                listOf(false to false, true to false, true to true)
+            ) {
+                composeRule.runOnIdle {
+                    language = languageToShow
+                    dark = useDarkTheme
+                    stockholmNight = useStockholmNightTheme
+                }
+                composeRule.onNodeWithText(text.first, useUnmergedTree = true).assertIsDisplayed()
+                composeRule.onNodeWithText(text.second, useUnmergedTree = true).assertIsDisplayed()
+                composeRule.onNodeWithTag("active-days-card").assertIsDisplayed()
+                checkbox.assertIsOn().assertIsDisplayed()
+                save.assertIsDisplayed()
+            }
+        }
+
+        checkbox.performClick().assertIsOff()
     }
 
     @Test
