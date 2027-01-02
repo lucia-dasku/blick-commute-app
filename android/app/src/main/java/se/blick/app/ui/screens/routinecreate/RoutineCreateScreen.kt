@@ -88,6 +88,9 @@ import se.blick.app.ui.components.ScheduleSectionCard
 import se.blick.app.ui.components.ScheduleValueControl
 import se.blick.app.ui.components.scheduleFormOutlinedTextFieldColors
 import se.blick.app.ui.notification.rememberNotificationPermissionGate
+import se.blick.app.ui.notification.openRoutineAlarmSettings
+import se.blick.app.ui.notification.rememberRoutineAlarmAccess
+import androidx.compose.ui.platform.LocalContext
 import se.blick.app.ui.theme.CalmBlue40
 import se.blick.app.ui.theme.CalmBlue80
 import se.blick.app.ui.theme.LightPremiumUpsellCardBorder
@@ -194,6 +197,10 @@ fun RoutineCreateScreen(
                         onNameChanged = viewModel::setName,
                         onLabelChanged = viewModel::setLabel,
                         onEnabledChanged = viewModel::setEnabled,
+                        needsAlarmAccess = !rememberRoutineAlarmAccess(),
+                        onOpenAlarmSettings = LocalContext.current.let { context ->
+                            { openRoutineAlarmSettings(context) }
+                        },
                         onSave = {
                             if (uiState.enabled || uiState.isEditMode) {
                                 notifyGate { viewModel.save(onDone) }
@@ -505,6 +512,8 @@ internal fun ScheduleStep(
     onNameChanged: (String) -> Unit,
     onLabelChanged: (RoutineLabel?) -> Unit,
     onEnabledChanged: (Boolean) -> Unit,
+    needsAlarmAccess: Boolean = false,
+    onOpenAlarmSettings: () -> Unit = {},
     onSave: () -> Unit,
     onRetryScheduling: () -> Unit,
     modifier: Modifier = Modifier,
@@ -688,6 +697,16 @@ internal fun ScheduleStep(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                    }
+                }
+                if (uiState.enabled && needsAlarmAccess) {
+                    Text(
+                        text = stringResource(R.string.routine_alarm_access_explanation),
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    )
+                    TextButton(onClick = onOpenAlarmSettings) {
+                        Text(stringResource(R.string.routine_alarm_access_open_settings))
                     }
                 }
                 Spacer(Modifier.height(8.dp))

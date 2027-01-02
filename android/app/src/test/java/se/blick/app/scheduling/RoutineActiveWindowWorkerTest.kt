@@ -121,7 +121,7 @@ import java.util.UUID
  * dispatcher's own virtual time.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], application = android.app.Application::class)
+@Config(sdk = [30], application = android.app.Application::class)
 class RoutineActiveWindowWorkerTest {
 
     private val zone: ZoneId = ZoneOffset.of("+02:00") // Europe/Stockholm summer time, as a fixed offset
@@ -683,26 +683,28 @@ class RoutineActiveWindowWorkerTest {
                 ): ListenableWorker = RoutineActiveWindowWorker(
                     appContext,
                     workerParameters,
-                    routineRepository,
-                    getLiveDepartures,
-                    getDisruptions,
-                    staleSnapshotRepository,
-                    notifier,
-                    notificationBuilder,
-                    widgetUpdater,
-                    scheduler,
-                    notificationAvailabilityChecker,
-                    notificationRecoveryReporter,
-                    routineWorkOwnershipRepository,
-                    routineOccurrenceRuntimeRepository,
-                    clock,
-                    deviceZoneProvider,
-                    elapsedRealtimeProvider,
-                    bootCountProvider,
-                    entitlementRepository = entitlementRepository,
-                    freeRoutineSelectionStore = freeRoutineSelectionStore,
-                    getRankedJourneys = getRankedJourneys,
-                    getJourneyDisruptionRelevance = getJourneyDisruptionRelevance,
+                    RoutineActiveWindowRunner(
+                        routineRepository,
+                        getLiveDepartures,
+                        getDisruptions,
+                        staleSnapshotRepository,
+                        notifier,
+                        notificationBuilder,
+                        widgetUpdater,
+                        scheduler,
+                        notificationAvailabilityChecker,
+                        notificationRecoveryReporter,
+                        routineWorkOwnershipRepository,
+                        routineOccurrenceRuntimeRepository,
+                        clock,
+                        deviceZoneProvider,
+                        elapsedRealtimeProvider,
+                        bootCountProvider,
+                        entitlementRepository = entitlementRepository,
+                        freeRoutineSelectionStore = freeRoutineSelectionStore,
+                        getRankedJourneys = getRankedJourneys,
+                        getJourneyDisruptionRelevance = getJourneyDisruptionRelevance,
+                    ),
                 )
             })
             .build()
@@ -716,22 +718,24 @@ class RoutineActiveWindowWorkerTest {
                     RoutineActiveWindowWorker(
                         appContext,
                         workerParameters,
-                        ScriptedRoutineRepository(TickingClock(Instant.now(), zone)) { null },
-                        GetLiveDeparturesUseCase(FakeDepartureRepository { error("unused") }, Clock.systemUTC()),
-                        GetDisruptionsUseCase(FakeDisruptionRepository()),
-                        FakeStaleSnapshotRepository(),
-                        RecordingNotifier(),
-                        notificationBuilder,
-                        widgetUpdater,
-                        RecordingScheduler(),
-                        FakeNotificationAvailabilityChecker(),
-                        FakeNotificationRecoveryReporter(),
-                        FakeRoutineWorkOwnershipRepository(),
-                        FakeRoutineOccurrenceRuntimeRepository(),
-                        Clock.systemUTC(),
-                        zoneProvider,
-                        FakeElapsedRealtimeProvider(),
-                        FakeBootCountProvider(),
+                        RoutineActiveWindowRunner(
+                            ScriptedRoutineRepository(TickingClock(Instant.now(), zone)) { null },
+                            GetLiveDeparturesUseCase(FakeDepartureRepository { error("unused") }, Clock.systemUTC()),
+                            GetDisruptionsUseCase(FakeDisruptionRepository()),
+                            FakeStaleSnapshotRepository(),
+                            RecordingNotifier(),
+                            notificationBuilder,
+                            widgetUpdater,
+                            RecordingScheduler(),
+                            FakeNotificationAvailabilityChecker(),
+                            FakeNotificationRecoveryReporter(),
+                            FakeRoutineWorkOwnershipRepository(),
+                            FakeRoutineOccurrenceRuntimeRepository(),
+                            Clock.systemUTC(),
+                            zoneProvider,
+                            FakeElapsedRealtimeProvider(),
+                            FakeBootCountProvider(),
+                        ),
                     )
             })
             .build()

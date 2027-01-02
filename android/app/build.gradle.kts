@@ -26,8 +26,8 @@ android {
         applicationId = "se.blick.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = 4
+        versionName = "1.0.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -37,6 +37,9 @@ android {
 
     buildTypes {
         debug {
+            if (providers.gradleProperty("blickIsolatedDeviceTest").orNull == "true") {
+                applicationIdSuffix = ".devtest"
+            }
             // Local/staging endpoint overrides are intentionally debug-only. The release
             // variant below is pinned to the production verification backend.
             buildConfigField("String", "BACKEND_BASE_URL", "\"$debugBackendBaseUrl\"")

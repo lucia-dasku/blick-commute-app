@@ -28,11 +28,7 @@ sealed interface NextOccurrence {
 
 /**
  * Pure, deterministic "what's the next active window" calculation — no I/O, no Android
- * dependency, no WorkManager — so it is unit-testable with plain JVM tests against any
- * [ZonedDateTime] (see product doc's Android-scheduling-limitations section: this only ever
- * produces a best-effort target; the actual worker start is still subject to ordinary
- * WorkManager/JobScheduler deferral, never an exact-to-the-second guarantee — no
- * `SCHEDULE_EXACT_ALARM`/`USE_EXACT_ALARM` is used anywhere in this codebase).
+ * dependency, no scheduler. The scheduler uses this window to arm the next activation.
  *
  * Windows may cross midnight. The selected weekday is the start day, and an end time equal to
  * or before the start is resolved on the following date.

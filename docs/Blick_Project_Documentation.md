@@ -1460,29 +1460,26 @@ physical device.*
 Android limits background activity to protect battery life. Blick does not attempt to
 run continuously — it schedules work only around each routine's own configured window.
 
-### Why WorkManager, and why not an exact alarm
+### Scheduled activation and live refreshes
 
-- `PeriodicWorkRequest` was **not** used for the 30-second in-window refresh: WorkManager's
-  periodic work has a 15-minute minimum interval, which cannot represent a 30-second
-  cadence. Instead, a single `OneTimeWorkRequest` per routine activates the next window
-  (`WorkManagerRoutineScheduler.scheduleActivation`), and once that worker starts, it
-  owns its own internal 30-second loop for the duration of that one window.
-- `USE_EXACT_ALARM` and `SCHEDULE_EXACT_ALARM` are deliberately **not** used, and there
-  is no exact-alarm permission screen. Start-time activation is therefore best-effort,
-  not exact — WorkManager does not guarantee the worker starts at precisely the
-  configured time, only that it will start at or after it, subject to normal Android
-  battery/Doze/OEM scheduling behavior. This document and the app must not claim exact
-  execution.
-- Once activated, the worker calls `setForeground()` with a `CoroutineWorker`, so
-  WorkManager itself manages promoting the work to a foreground service — no separate,
-  manually-started foreground service class was written. See [Long-running
-  workers](https://developer.android.com/develop/background-work/background-tasks/persistent/how-to/long-running).
-- The `dataSync` foreground-service type was chosen (`FOREGROUND_SERVICE_DATA_SYNC`
-  permission, `android:foregroundServiceType="dataSync"` on the merged
-  `SystemForegroundService` manifest entry) since the worker's job — fetching current
-  departures over the network and reflecting them in a notification — is a data-sync
-  operation, not media, location, or camera/mic use. See [Foreground service
-  types](https://developer.android.com/develop/background-work/services/fgs/service-types).
+- On Android 12 and later, Blick uses one user-authorized exact wakeup alarm per
+  enabled routine. The alarm starts the commute foreground service directly for
+  the chosen window. Android allows this for exact alarms tied to a user request.
+  The scheduled time still depends on system delivery, device availability and
+  app state. See [Android background start restrictions](https://developer.android.com/develop/background-work/services/fgs/restrictions-bg-start).
+- The routine form and Settings explain the Alarms & reminders access and open
+  the system settings for Blick. If access is declined or revoked, routine
+  choices stay saved and departures remain available in the app. Scheduled
+  background live updates resume when access is granted. Boot recovery restores
+  the next future alarm. See [Android alarm scheduling](https://developer.android.com/develop/background-work/services/alarms).
+- The foreground service and the legacy WorkManager host on Android 8–11
+  use the same active-window runner. It refreshes roughly every 30 seconds,
+  maintains one ongoing notification, and stops at the window end or when the
+  user taps Stop. Each occurrence arms the next eligible one. Periodic
+  WorkManager jobs have a 15-minute minimum interval.
+- The service fetches departures over the network and updates the notification
+  and widget. It uses the dataSync foreground-service type. See
+  [Android foreground service types](https://developer.android.com/develop/background-work/services/fgs/service-types).
   Android 15+ limits a `dataSync` foreground service to six total hours (360
   minutes) in any rolling 24-hour period. Blick enforces its own, more
   conservative `MAX_DAILY_ACTIVE_MINUTES` (5 hours / 300 minutes) under that

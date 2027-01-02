@@ -7,6 +7,7 @@ import android.util.Log
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
+import androidx.work.ListenableWorker.Result
 import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
@@ -69,6 +70,8 @@ import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.time.ZonedDateTime
+import java.util.UUID
+import javax.inject.Inject
 
 private const val LOG_TAG = "RoutineActiveWindowWorker"
 
@@ -203,6 +206,24 @@ internal fun effectiveHardCapMinutes(routine: CommuteRoutine, windowStart: Zoned
     return (HARD_FOREGROUND_RUNTIME_CAP_MINUTES - shortfallMinutes).coerceAtLeast(0)
 }
 
+
+@HiltWorker
+class RoutineActiveWindowWorker @AssistedInject constructor(
+    @Assisted context: Context,
+    @Assisted params: WorkerParameters,
+    private val runner: RoutineActiveWindowRunner,
+) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        // Persisted jobs from before exact-alarm scheduling must never launch a background FGS.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) return Result.success()
+        return runner.run(inputData.getString(KEY_ROUTINE_ID), id, runAttemptCount, promote = ::setForeground)
+    }
+
+    companion object {
+        const val KEY_ROUTINE_ID = "routineId"
+    }
+}
+
 /**
  * Runs one routine's active window end to end: checks notification availability, enters
  * foreground execution immediately with a valid notification, fetches and shows departures
@@ -238,9 +259,9 @@ internal fun effectiveHardCapMinutes(routine: CommuteRoutine, windowStart: Zoned
  * that interface's doc — this is the one shared source of truth also used by
  * [se.blick.app.notification.AndroidRoutineNotifier] and the routine details screen): if
  * notifications are unavailable (permission missing, app-wide toggle off, or the Blick channel
- * specifically disabled), this worker never calls [setForeground], never builds or touches a
+ * specifically disabled), this worker never calls [run], never builds or touches a
  * notification or channel, and never claims delivery is active — it simply reschedules the
- * next eligible occurrence and exits. [setForeground] is only ever called once this worker is
+ * next eligible occurrence and exits. [run] is only ever called once this worker is
  * actually about to run its loop.
  *
  * Also re-checks the routine's existence/enabled/paused-for-today state, AND notification
@@ -275,7 +296,7 @@ internal fun effectiveHardCapMinutes(routine: CommuteRoutine, windowStart: Zoned
  * ownership loss suppresses it, so content is never left stale merely because a run happened to
  * be cancelled.
  *
- * **Ownership is claimed BEFORE [setForeground], not after.** [claimContentOwnership] runs, and
+ * **Ownership is claimed BEFORE [run], not after.** [claimContentOwnership] runs, and
  * must succeed, before this worker posts anything at all — reversing that order (claim only
  * once content has already been posted) leaves a window where a REPLACEMENT run's freshly-posted
  * notification is on screen but the ownership record still names the OLD run, so the old run's
@@ -287,7 +308,7 @@ internal fun effectiveHardCapMinutes(routine: CommuteRoutine, windowStart: Zoned
  * content it cannot prove it owns (see [claimContentOwnership]'s own doc). Once ownership is
  * claimed, the `finally` block's cleanup runs unconditionally (gated only by
  * [se.blick.app.data.repository.ActiveCommuteOwnershipRepository.isOwner], never by whether
- * [setForeground] itself went on to succeed) — so if [setForeground] throws right after a
+ * [run] itself went on to succeed) — so if [run] throws right after a
  * successful claim, this run still safely reconciles whatever content exists via the exact same
  * ownership-aware mechanism, rather than a separate path.
  *
@@ -305,10 +326,7 @@ internal fun effectiveHardCapMinutes(routine: CommuteRoutine, windowStart: Zoned
  * worker only ever runs for one configured active window and always stops itself at that
  * window's end rather than running continuously.
  */
-@HiltWorker
-class RoutineActiveWindowWorker @AssistedInject constructor(
-    @Assisted context: Context,
-    @Assisted params: WorkerParameters,
+class RoutineActiveWindowRunner @Inject constructor(
     private val routineRepository: RoutineRepository,
     private val getLiveDepartures: GetLiveDeparturesUseCase,
     private val getDisruptions: GetDisruptionsUseCase,
@@ -329,12 +347,17 @@ class RoutineActiveWindowWorker @AssistedInject constructor(
     private val freeRoutineSelectionStore: FreeRoutineSelectionStore? = null,
     private val getRankedJourneys: GetRankedJourneysUseCase? = null,
     private val getJourneyDisruptionRelevance: GetJourneyDisruptionRelevanceUseCase? = null,
-) : CoroutineWorker(context, params) {
+) {
 
     private fun zonedNow(): ZonedDateTime = ZonedDateTime.ofInstant(clock.instant(), deviceZoneProvider.currentZone())
 
-    override suspend fun doWork(): Result {
-        val routineId = inputData.getString(KEY_ROUTINE_ID)
+    suspend fun run(
+        routineId: String?,
+        id: UUID,
+        runAttemptCount: Int = 0,
+        expectedWindowEnd: Long? = null,
+        promote: suspend (ForegroundInfo) -> Unit,
+    ): Result {
         if (routineId == null) {
             // Malformed WorkRequest -- there is no routine identity to look up or reschedule
             // around, but some OTHER routine's widget state may currently be stale (e.g. this
@@ -416,6 +439,9 @@ class RoutineActiveWindowWorker @AssistedInject constructor(
             return Result.success()
         }
         val windowEnd = occurrence.windowEnd
+        if (expectedWindowEnd != null && windowEnd.toInstant().toEpochMilli() != expectedWindowEnd) {
+            return Result.success()
+        }
         val windowStartDate = if (routine.endTime.isAfter(routine.startTime)) {
             windowEnd.toLocalDate()
         } else {
@@ -507,7 +533,7 @@ class RoutineActiveWindowWorker @AssistedInject constructor(
         // run has no confirmed right to the content it would otherwise post, so it refuses to
         // enter foreground execution at all, exactly like the runtime-state read/write failures
         // above -- see claimContentOwnership's own doc.
-        if (!claimContentOwnership(routineId)) {
+        if (!claimContentOwnership(routineId, id.toString())) {
             rescheduleSkippingToday(routineId)
             runWidgetUpdateSafely { routineWidgetUpdater.reconcile() }
             return Result.success()
@@ -529,7 +555,7 @@ class RoutineActiveWindowWorker @AssistedInject constructor(
         var exactDestinationDisruptionTimeoutCount = 0
 
         try {
-            setForeground(createForegroundInfo(routine))
+            promote(createForegroundInfo(routine))
 
             while (true) {
                 // Captured before ANY of this tick's own work -- the routine re-read below, the
@@ -1075,9 +1101,9 @@ class RoutineActiveWindowWorker @AssistedInject constructor(
     }
 
     /** Re-reads the routine from storage before rescheduling — it may have been edited (e.g. a
-     * new end time) since it was first read in [doWork], or deleted mid-run, in which case
+     * new end time) since it was first read in [run], or deleted mid-run, in which case
      * there is nothing left to schedule and this is correctly a no-op. Never called on a real
-     * [CancellationException] path (see [doWork]'s doc) so a cancellation caused by an
+     * [CancellationException] path (see [run]'s doc) so a cancellation caused by an
      * edit/delete/unique-work replacement elsewhere can never have its intended effect undone
      * by this worker enqueuing obsolete work again. */
     private suspend fun rescheduleNext(routineId: String) {
@@ -1121,19 +1147,19 @@ class RoutineActiveWindowWorker @AssistedInject constructor(
 
     /** Claims this run as the current content owner for [routineId] — see
      * `data/local/room/ActiveCommuteOwnershipEntity.kt`'s own doc for exactly what this protects
-     * against. Called once, as early as possible — BEFORE [setForeground]/any content is posted,
+     * against. Called once, as early as possible — BEFORE [promote]/any content is posted,
      * not after: claiming first is what guarantees an old run's own `finally` (which checks
      * [ActiveCommuteOwnershipRepository.isOwner]) can never observe itself as "still the owner"
      * while this run's replacement content is on screen but not yet recorded as such. Required,
      * not best-effort: unlike most other cleanup/bookkeeping calls in this worker, a FAILED claim
      * here means this run has no confirmed right to the content it's about to post, so
-     * [doWork] refuses to proceed to [setForeground] at all when this returns `false` — exactly
-     * like the runtime-state read/write failures earlier in [doWork]. */
-    private suspend fun claimContentOwnership(routineId: String): Boolean {
+     * [run] refuses to proceed to [promote] at all when this returns `false` — exactly
+     * like the runtime-state read/write failures earlier in [run]. */
+    private suspend fun claimContentOwnership(routineId: String, runId: String): Boolean {
         return try {
             activeCommuteOwnershipRepository.claim(
                 ActiveCommuteSource.Routine(routineId),
-                id.toString(),
+                runId,
             )
             true
         } catch (e: CancellationException) {
@@ -1145,7 +1171,7 @@ class RoutineActiveWindowWorker @AssistedInject constructor(
     }
 
     /** Creates and DURABLY persists a FRESH [RoutineOccurrenceRuntimeState] for [routine]'s
-     * occurrence identified by [windowEnd] — called only once [doWork]'s own pre-foreground read
+     * occurrence identified by [windowEnd] — called only once [run]'s own pre-foreground read
      * has already confirmed no matching state exists yet to reuse instead. [windowStart] and
      * [windowEnd] are the two real instants [NextOccurrenceCalculator] resolved this occurrence's
      * own local start/end times to.
@@ -1167,7 +1193,7 @@ class RoutineActiveWindowWorker @AssistedInject constructor(
      * finding nothing in Room for this routine, would wrongly treat this SAME occurrence as never
      * having started and grant it a second, fresh allowance on top of whatever real time this run
      * already used — exactly the "uncertainty manufactures extra foreground time" outcome this
-     * whole mechanism exists to prevent (see [doWork]'s own pre-foreground READ failure handling
+     * whole mechanism exists to prevent (see [run]'s own pre-foreground READ failure handling
      * for the symmetric case, and its own comment at the call site here for how a `null` return is
      * handled: foreground execution is refused entirely, the same as an already-exhausted
      * occurrence). */
@@ -1240,10 +1266,6 @@ class RoutineActiveWindowWorker @AssistedInject constructor(
         } else {
             ForegroundInfo(RoutineNotificationIds.NOTIFICATION_ID, notification)
         }
-    }
-
-    companion object {
-        const val KEY_ROUTINE_ID = "routineId"
     }
 }
 

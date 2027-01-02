@@ -73,6 +73,8 @@ import se.blick.app.notification.NotificationAvailability
 import se.blick.app.ui.components.BlickTopBar
 import se.blick.app.ui.notification.launchLiveUpdateSettings
 import se.blick.app.ui.notification.notificationSettingsIntent
+import se.blick.app.ui.notification.openRoutineAlarmSettings
+import se.blick.app.ui.notification.rememberRoutineAlarmAccess
 import se.blick.app.ui.theme.AppearanceMode
 import se.blick.app.ui.theme.LocalLightCityTheme
 import se.blick.app.ui.theme.LocalStockholmNightTheme
@@ -119,6 +121,8 @@ fun AboutScreen(
         onAppearanceSelected = viewModel::onAppearanceSelected,
         onOpenNotifications = { context.startActivity(notificationSettingsIntent(context)) },
         onOpenLiveUpdates = { launchLiveUpdateSettings(context) },
+        routineAlarmAccess = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) rememberRoutineAlarmAccess() else null,
+        onOpenAlarmSettings = { openRoutineAlarmSettings(context) },
         onOpenPremium = onOpenPremium,
         onContactSupport = { context.startActivity(supportEmailIntent(supportSubject)) },
         onOpenPrivacyPolicy = onOpenPrivacyPolicy,
@@ -146,6 +150,8 @@ internal fun AboutContent(
     onAppearanceSelected: (AppearanceMode) -> Unit = {},
     onOpenNotifications: () -> Unit = {},
     onOpenLiveUpdates: () -> Unit = {},
+    routineAlarmAccess: Boolean? = null,
+    onOpenAlarmSettings: () -> Unit = {},
     onOpenPremium: () -> Unit = {},
     onContactSupport: () -> Unit = {},
     onOpenPrivacyPolicy: () -> Unit = {},
@@ -207,6 +213,17 @@ internal fun AboutContent(
                 value = stringResource(liveUpdatesLabelRes(state.liveUpdatesEnabled, sdkInt)),
                 onClick = onOpenLiveUpdates,
             )
+
+            if (routineAlarmAccess != null) {
+                SettingsRow(
+                    label = stringResource(R.string.routine_alarm_access_label),
+                    value = stringResource(
+                        if (routineAlarmAccess) R.string.settings_notifications_on
+                        else R.string.routine_alarm_access_explanation,
+                    ),
+                    onClick = onOpenAlarmSettings,
+                )
+            }
 
             SettingsSectionTitle(R.string.settings_section_premium)
             SettingsRow(

@@ -537,4 +537,8 @@
     <string name="one_time_event_notification_channel">One-time event reminders</string>
     <string name="one_time_event_today_notification_title">%1$s today</string>
     <string name="one_time_event_today_notification_body">Your travel plan is ready. Tap to view.</string>
+    <string name="routine_alarm_access_label">Alarms &amp; reminders</string>
+    <string name="routine_alarm_access_explanation">Allow alarms and reminders so Blick can start live updates at your scheduled time. Without access, you can still check departures in the app.</string>
+    <string name="routine_alarm_access_open_settings">Open alarms &amp; reminders</string>
+    <string name="routine_alarm_settings_unavailable">Could not open Alarms &amp; reminders. Look for it in your device settings.</string>
 </resources>
