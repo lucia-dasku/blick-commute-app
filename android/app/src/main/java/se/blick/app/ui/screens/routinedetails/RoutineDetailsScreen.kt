@@ -100,6 +100,8 @@ import se.blick.app.notification.NotificationPostResult
 import se.blick.app.ui.components.BlickTopBar
 import se.blick.app.ui.components.LineBadge
 import se.blick.app.ui.notification.notificationSettingsIntent
+import se.blick.app.ui.notification.openRoutineAlarmSettings
+import se.blick.app.ui.notification.rememberRoutineAlarmAccess
 import se.blick.app.ui.notification.rememberNotificationPermissionGate
 import se.blick.app.widget.LINE_BADGE_GREEN
 
@@ -1118,21 +1120,26 @@ private fun RoutineActionsSection(
 @Composable
 private fun NotificationStatusRow(notificationAvailability: NotificationAvailability) {
     val context = LocalContext.current
-    val deliveryActive = notificationAvailability == NotificationAvailability.Available
+    val alarmAccess = rememberRoutineAlarmAccess()
+    val deliveryActive = notificationAvailability == NotificationAvailability.Available && alarmAccess
 
     Column {
         Text(
             stringResource(
-                if (deliveryActive) {
-                    R.string.routine_details_notifications_active_hint
-                } else {
-                    R.string.routine_details_notifications_disabled_hint
+                when {
+                    !alarmAccess -> R.string.routine_alarm_access_explanation
+                    deliveryActive -> R.string.routine_details_notifications_active_hint
+                    else -> R.string.routine_details_notifications_disabled_hint
                 },
             ),
             style = MaterialTheme.typography.bodySmall,
             color = if (deliveryActive) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error,
         )
-        if (!deliveryActive) {
+        if (!alarmAccess) {
+            TextButton(onClick = { openRoutineAlarmSettings(context) }) {
+                Text(stringResource(R.string.routine_alarm_access_open_settings))
+            }
+        } else if (!deliveryActive) {
             TextButton(onClick = { context.startActivity(notificationSettingsIntent(context)) }) {
                 Text(stringResource(R.string.notification_settings_open_action))
             }

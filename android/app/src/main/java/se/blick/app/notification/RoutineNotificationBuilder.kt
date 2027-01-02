@@ -83,6 +83,18 @@ class RoutineNotificationBuilder @Inject constructor(
     private val localizedContext: Context
         get() = context.withAppLocale()
 
+    internal fun buildStarting(): Notification {
+        ensureChannel()
+        return NotificationCompat.Builder(context, RoutineNotificationIds.CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_blick)
+            .setContentTitle(localizedContext.getString(R.string.app_name))
+            .setContentText(localizedContext.getString(R.string.notification_loading))
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_DEFERRED)
+            .build()
+    }
+
     fun build(model: RoutineNotificationModel): Notification {
         ensureChannel()
 

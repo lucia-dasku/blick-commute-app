@@ -40,10 +40,7 @@ private const val LOG_TAG = "WorkManagerRoutineScheduler"
  *
  * Never schedules anything "exactly" — [initialDelay] is computed from
  * [NextOccurrenceCalculator]'s best-effort target, and WorkManager itself only guarantees a
- * work request runs at or after that delay, subject to ordinary Doze/App-Standby/JobScheduler
- * deferral like any other non-exact work. No `SCHEDULE_EXACT_ALARM`/`USE_EXACT_ALARM` permission
- * is requested anywhere in this codebase, matching the product doc's documented Android
- * scheduling limitation.
+ * work request runs at or after that delay. This is the legacy path for devices below Android 12.
  *
  * [now] is deliberately built from [clock]'s instant combined with [deviceZoneProvider]'s
  * CURRENT zone (via `ZonedDateTime.ofInstant`) rather than `ZonedDateTime.now(clock)` — the

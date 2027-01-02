@@ -133,49 +133,10 @@ class NotificationRecoveryCoordinator @Inject constructor(
 ) : NotificationRecoveryReporter, EntitlementChangeReconciler {
     private val mutex = Mutex()
 
-    /** Called once from `BlickApplication.onCreate` — covers reboot, an app update, and
-     * ordinary process recreation, exactly like [RoutineScheduleReconciler.reconcileAll] always
-     * has (WorkManager itself already persists enqueued work across all of these; this is a
-     * defensive backstop, not the primary scheduling path).
-     *
-     * This is also, deliberately, the ONLY reconciliation reboot triggers — there is no separate
-     * `BootCompletedReceiver`-style path anymore. `Application.onCreate` always runs before any
-     * component (a `BroadcastReceiver` included) executes in a freshly-started process, so a
-     * `BOOT_COMPLETED` broadcast that starts Blick's process at all (whether via Blick's own
-     * receiver or, as it does today, purely via WorkManager's own bundled boot receiver, which
-     * independently re-establishes its persisted work's system-level scheduling regardless of
-     * anything Blick's own manifest declares) already reaches this exact method, through this
-     * exact [mutex], before anything else in the process runs. A dedicated Blick-specific boot
-     * path added nothing except a second, UNcoordinated caller of
-     * [RoutineScheduleReconciler.reconcileAll] racing this one — that call has no
-     * [RoutineScheduler.isActivationRunning] guard at all (see [onTimeZoneChanged]'s own doc on
-     * why it deliberately doesn't), so it could `REPLACE` (cancelling and restarting) a worker
-     * this method, or a WorkManager-triggered run that started first, had already correctly left
-     * alone.
-     *
-     * **A genuinely successful reconciliation here satisfies [RecoveryPendingStateStore] too.**
-     * If [recoveryPendingStore] was already left `true` by an earlier session (e.g. a worker's
-     * own [se.blick.app.scheduling.RoutineActiveWindowWorker] discovered notifications
-     * unavailable right before the process died), this reconciliation already just did
-     * everything [attemptPendingRecoveryIfNeeded] would otherwise redo on the very next
-     * [onForeground] — reconciling every enabled routine (not merely the narrower `ActiveNow`
-     * subset that recovery itself is scoped to) and, via [scheduleIfSafe], never touching an
-     * already-`RUNNING` worker. Without clearing the flag here, that next [onForeground] would
-     * see `recoveryPending` still `true` and redundantly call [scheduleIfSafe] again for every
-     * `ActiveNow` routine — including one this very call just enqueued (`ENQUEUED`, not yet
-     * `RUNNING`, since WorkManager hasn't picked it up yet), which [scheduleIfSafe]'s
-     * `isActivationRunning` guard does NOT protect (it only ever skips a worker that is already
-     * genuinely `RUNNING`), so the redundant call would needlessly `REPLACE` it with an
-     * equivalent new [androidx.work.WorkRequest] moments after this one already scheduled it
-     * correctly. Only cleared when reconciliation was genuinely complete (every routine's
-     * [se.blick.app.scheduling.RoutineScheduler.scheduleActivation] call succeeded, and the
-     * routine list itself was read successfully — see [reconcileAllRoutinesUnconditionally]'s
-     * own return value) AND notifications are currently available — otherwise the flag is left
-     * exactly as it was, so [onForeground]'s own [attemptPendingRecoveryIfNeeded] still retries
-     * later exactly as before. */
-    suspend fun onAppStart() {
+    /** Restores recurring schedules on process start. Boot recovery only arms future windows. */
+    suspend fun onAppStart(recoverOpenWindows: Boolean = true) {
         mutex.withLock {
-            val reconciledSuccessfully = reconcileAllRoutinesUnconditionally()
+            val reconciledSuccessfully = reconcileAllRoutinesUnconditionally(recoverOpenWindows)
             recordCurrentAvailabilityIfUnavailable()
             if (reconciledSuccessfully && notificationAvailabilityChecker.check() == NotificationAvailability.Available) {
                 clearRecoveryPendingSafely()
@@ -185,10 +146,11 @@ class NotificationRecoveryCoordinator @Inject constructor(
 
     /** Called every time the app returns to the foreground (`ProcessLifecycleOwner`'s
      * `ON_START`). Cheap and a no-op on the overwhelmingly common case: nothing pending. */
-    suspend fun onForeground() {
+    suspend fun onForeground(recoverOpenWindows: Boolean = false) {
         mutex.withLock {
             recordCurrentAvailabilityIfUnavailable()
-            attemptPendingRecoveryIfNeeded()
+            if (recoverOpenWindows) reconcileAllRoutinesUnconditionally()
+            else attemptPendingRecoveryIfNeeded()
         }
     }
 
@@ -287,7 +249,7 @@ class NotificationRecoveryCoordinator @Inject constructor(
      * affect this return value — the widget is a best-effort, secondary concern, unconditionally
      * attempted either way, exactly like [attemptPendingRecoveryIfNeeded]'s own widget call
      * unconditionally precedes its `clearRecoveryPending()`. */
-    private suspend fun reconcileAllRoutinesUnconditionally(): Boolean {
+    private suspend fun reconcileAllRoutinesUnconditionally(recoverOpenWindows: Boolean = true): Boolean {
         val now = zonedNow()
         var allSucceeded = true
         val routines = try {
@@ -319,7 +281,8 @@ class NotificationRecoveryCoordinator @Inject constructor(
                     return@forEach
                 }
                 val occurrence = NextOccurrenceCalculator.nextOccurrence(routine, now, excludedDate = routine.pausedDate)
-                scheduleIfSafe(routine, occurrence)
+                if (recoverOpenWindows) scheduleIfSafe(routine, occurrence)
+                else routineScheduler.scheduleFutureActivation(routine)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

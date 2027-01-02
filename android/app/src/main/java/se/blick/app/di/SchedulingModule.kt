@@ -8,7 +8,7 @@ import se.blick.app.scheduling.NotificationRecoveryCoordinator
 import se.blick.app.scheduling.NotificationRecoveryReporter
 import se.blick.app.scheduling.EntitlementChangeReconciler
 import se.blick.app.scheduling.RoutineScheduler
-import se.blick.app.scheduling.WorkManagerRoutineScheduler
+import se.blick.app.scheduling.AlarmRoutineScheduler
 import se.blick.app.scheduling.OneTimeEventScheduler
 import se.blick.app.scheduling.WorkManagerOneTimeEventScheduler
 import javax.inject.Singleton
@@ -20,7 +20,7 @@ abstract class SchedulingModule {
 
     @Binds
     @Singleton
-    abstract fun bindRoutineScheduler(impl: WorkManagerRoutineScheduler): RoutineScheduler
+    abstract fun bindRoutineScheduler(impl: AlarmRoutineScheduler): RoutineScheduler
 
     @Binds
     @Singleton

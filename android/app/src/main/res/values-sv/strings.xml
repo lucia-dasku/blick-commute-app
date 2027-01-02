@@ -418,4 +418,8 @@
     <string name="one_time_event_notification_channel">Påminnelser om engångshändelser</string>
     <string name="one_time_event_today_notification_title">%1$s i dag</string>
     <string name="one_time_event_today_notification_body">Din resplan är klar. Tryck för att visa den.</string>
+    <string name="routine_alarm_access_label">Alarm och påminnelser</string>
+    <string name="routine_alarm_access_explanation">Tillåt alarm och påminnelser så att Blick kan starta liveuppdateringar på den tid du har valt. Utan behörigheten kan du fortfarande se avgångar i appen.</string>
+    <string name="routine_alarm_access_open_settings">Öppna Alarm och påminnelser</string>
+    <string name="routine_alarm_settings_unavailable">Det gick inte att öppna Alarm och påminnelser. Leta efter det i enhetens inställningar.</string>
 </resources>

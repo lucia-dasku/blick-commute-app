@@ -13,21 +13,10 @@
         requests it at routine-enable/save time, gated behind
         AppSettingsDataStore.hasSeenNotificationRationale so the user is never re-prompted
         after an explicit denial. FOREGROUND_SERVICE and FOREGROUND_SERVICE_DATA_SYNC are
-        required for RoutineActiveWindowWorker's active-window foreground execution (see
-        scheduling/RoutineActiveWindowWorker.kt and its `dataSync` service-type declaration
-        below) — no other foreground-service type applies to "sync fresh departure data from
-        the Blick backend while a routine's active window is open." RECEIVE_BOOT_COMPLETED
-        remains required for WorkManager's bundled receiver to re-establish persisted work after
-        reboot. It is now explicit because GMA Next-Gen 1.4.0's library manifest contains a
-        removal marker that would otherwise strip WorkManager's transitive declaration; this
-        does not add a separate Blick boot receiver (see NotificationRecoveryCoordinator.kt).
-        POST_PROMOTED_NOTIFICATIONS (Android 16+) is a normal, non-runtime
-        permission that
-        requests the ongoing routine notification be promoted to a prominent lock-screen Live
-        Update / Now Bar surface (see RoutineNotificationBuilder.kt) — declaring it does not
-        guarantee promotion (the OS and OEM still decide), so this always coexists with a
-        graceful plain-ongoing-notification fallback. No location, camera, microphone, or
-        exact-alarm permission is requested anywhere in this app.
+        required for active-window dataSync foreground execution. RECEIVE_BOOT_COMPLETED
+        restores the next eligible routine alarm after a reboot. Android 16 promoted
+        notifications are optional, with the ordinary ongoing notification as the fallback.
+        SCHEDULE_EXACT_ALARM supports user-scheduled routine starts.
     -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.INTERNET" />
@@ -35,6 +24,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
     <application
         android:name=".BlickApplication"
@@ -72,6 +62,21 @@
             persistence across app restarts/process death on API 26-32 — required for a language
             choice to survive a cold start, not merely an in-process Activity recreation.
         -->
+        <service
+            android:name=".scheduling.RoutineForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+        <receiver android:name=".scheduling.RoutineAlarmReceiver" android:exported="false" />
+        <receiver android:name=".scheduling.RoutineAlarmRescheduleReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
             android:enabled="false"

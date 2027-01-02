@@ -26,6 +26,7 @@ import se.blick.app.domain.usecase.LiveDeparturesState
 import se.blick.app.notification.NotificationAvailability
 import se.blick.app.notification.NotificationAvailabilityChecker
 import se.blick.app.scheduling.DeviceZoneProvider
+import se.blick.app.scheduling.canScheduleRoutineAlarms
 import se.blick.app.ui.theme.shouldUseStockholmNightTheme
 import java.time.Clock
 import java.time.Instant
@@ -247,6 +248,10 @@ class GlanceRoutineWidgetUpdater @Inject constructor(
     }
 
     override suspend fun reconcile() {
+        if (!canScheduleRoutineAlarms(context)) {
+            clear()
+            return
+        }
         val now = ZonedDateTime.ofInstant(clock.instant(), deviceZoneProvider.currentZone())
         val routines = routineRepository.observeAll().first()
         val eligibleRoutines = routines.filter { routine ->
